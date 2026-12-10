@@ -1,0 +1,38 @@
+{
+  "api": 2,
+  "title": "Calm",
+  "placement": {
+    "x": "right",
+    "y": "top"
+  },
+  "order": 10,
+  "size": "content",
+  "commands": [
+    {
+      "id": "start-focus",
+      "label": "Start focus block",
+      "asks": "start-focus",
+      "words": [
+        "pomodoro",
+        "timer"
+      ]
+    },
+    {
+      "id": "breathe",
+      "label": "Breathe 4-7-8",
+      "asks": "breathe",
+      "words": [
+        "breathing",
+        "calm"
+      ]
+    },
+    {
+      "id": "quote",
+      "label": "Show a quote",
+      "asks": "quote",
+      "words": [
+        "motivation"
+      ]
+    }
+  ]
+}
