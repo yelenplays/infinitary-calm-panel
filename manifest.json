@@ -1,5 +1,7 @@
 {
   "api": 2,
+  "name": "yelenplays",
+  "version": "1.0.0",
   "title": "Calm",
   "placement": {
     "x": "right",
