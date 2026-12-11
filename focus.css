@@ -1,0 +1,127 @@
+/* Focus: the time disk, the cycle strip, the controls, the break and the week. */
+.calm-disk {
+  display: block;
+  width: 240px;
+  height: 240px;
+}
+
+.calm-left {
+  fill: var(--accent);
+}
+
+.calm-left.rest {
+  fill: var(--accent-dim);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.calm-gone {
+  fill: var(--line-1);
+}
+
+.calm-tick {
+  stroke: var(--line-2);
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+
+.calm-tick.long {
+  stroke: var(--fg-3);
+  stroke-width: 1.5;
+}
+
+.calm-hand {
+  stroke: var(--fg-1);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.calm-phase {
+  fill: var(--fg-3);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.calm-strip,
+.calm-week-grid {
+  display: block;
+  width: 100%;
+  max-width: 268px;
+}
+
+.calm-part {
+  fill: var(--line-1);
+}
+
+.calm-part.now {
+  stroke: var(--accent);
+  stroke-width: 1;
+}
+
+.calm-part.done {
+  fill: var(--accent);
+}
+
+.calm-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+}
+
+.calm-break {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  gap: var(--space-2);
+  padding-left: var(--space-3);
+  border-left: 2px solid var(--accent);
+}
+
+.calm-break-quote {
+  margin: 0;
+  color: var(--fg-1);
+  font-family: var(--font-text);
+  font-size: var(--text-base);
+  line-height: var(--leading-body);
+}
+
+.calm-break-author {
+  color: var(--fg-2);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.calm-week {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  align-items: center;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line-1);
+}
+
+.calm-week-head {
+  display: flex;
+  align-self: stretch;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.calm-week-today {
+  color: var(--fg-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.calm-week-square {
+  fill: var(--accent);
+}
+
+.calm-week-base {
+  stroke: var(--line-1);
+  stroke-width: 1;
+}

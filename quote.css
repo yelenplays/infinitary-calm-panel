@@ -1,0 +1,88 @@
+/* Quote: a large mark, the words sized by their length, and who said them. */
+.calm-quote-view {
+  align-items: stretch;
+  padding-top: var(--space-2);
+}
+
+.calm-quote-mark {
+  width: 30px;
+  height: 24px;
+  color: var(--accent);
+}
+
+.calm-quote {
+  margin: 0;
+  color: var(--fg-1);
+  font-family: var(--font-text);
+  letter-spacing: -0.01em;
+  line-height: 1.45;
+}
+
+.calm-quote.short {
+  font-size: calc(var(--text-lg) + 1px);
+  line-height: 1.35;
+}
+
+.calm-quote.medium {
+  font-size: calc(var(--text-md) + 2px);
+}
+
+.calm-quote.long {
+  font-size: var(--text-md);
+}
+
+.calm-who {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.calm-initials {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-dim);
+  color: var(--accent);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  line-height: 1;
+}
+
+.calm-who-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.calm-author {
+  color: var(--fg-1);
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-tight);
+}
+
+.calm-source,
+.calm-count {
+  color: var(--fg-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: var(--leading-body);
+}
+
+.calm-quote-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line-1);
+}
+
+.calm-quote-buttons {
+  display: flex;
+  gap: var(--space-2);
+}

@@ -1,82 +1,57 @@
-import { Button } from "@infinitary/ui";
-import { BLOCKS, LENGTH_MS, clock, leftMs, type Focus } from "./focus";
+import { Button, IconButton } from "@infinitary/ui";
+import { CycleStrip } from "./cycle-strip";
+import { clock, leftMs, type Focus } from "./focus";
+import { Icon } from "./icons";
 import { quoteAt } from "./quotes";
+import { TimeDisk } from "./time-disk";
+import { WeekStrip } from "./week-strip";
 
-const RADIUS = 64;
-const AROUND = 2 * Math.PI * RADIUS;
 const NAMES = { focus: "Focus", short: "Short break", long: "Long break" } as const;
-
-export function Dots({ done, now, label, spoken }: { done: number; now: number; label: string; spoken: string }) {
-  return (
-    <div className="calm-dots" role="img" aria-label={spoken}>
-      {Array.from({ length: BLOCKS }, (_, i) => (
-        <span key={i} aria-hidden="true" className={`calm-dot${i < done ? " done" : i === now ? " now" : ""}`} />
-      ))}
-      <span className="calm-dots-text">{label}</span>
-    </div>
-  );
-}
 
 export function FocusView(props: {
   focus: Focus;
   now: number;
+  blocks: number[];
   onToggle: () => void;
   onSkip: () => void;
   onReset: () => void;
   onBreathe: () => void;
 }) {
   const { focus, now } = props;
-  const left = leftMs(focus, now);
-  const share = Math.min(1, left / LENGTH_MS[focus.phase]);
+  // Whole seconds, so the disk moves exactly when the digits do.
+  const left = Math.ceil(leftMs(focus, now) / 1000) * 1000;
   const onBreak = focus.phase !== "focus";
   const quote = quoteAt(focus.quote);
-  const main = focus.endsAt !== null ? "Pause" : focus.pausedLeftMs !== null ? "Resume" : "Start";
+  const running = focus.endsAt !== null;
+  const paused = focus.pausedLeftMs !== null;
   return (
     <div className="calm-view">
-      <svg className="calm-dial" viewBox="0 0 152 152" role="img" aria-label={`${NAMES[focus.phase]}, ${clock(left)} left`}>
-        <circle className="calm-ring" cx="76" cy="76" r={RADIUS} />
-        <circle
-          className="calm-arc"
-          cx="76"
-          cy="76"
-          r={RADIUS}
-          transform="rotate(-90 76 76)"
-          strokeDasharray={AROUND}
-          strokeDashoffset={AROUND * (1 - share)}
-        />
-        <text className="calm-time" x="76" y="80" textAnchor="middle">
-          {clock(left)}
-        </text>
-        <text className="calm-phase-label" x="76" y="104" textAnchor="middle">
-          {NAMES[focus.phase]}
-        </text>
-      </svg>
-      <Dots done={onBreak ? focus.block : focus.block - 1} now={onBreak ? -1 : focus.block - 1} label={`${focus.block} of ${BLOCKS}`} spoken={`Block ${focus.block} of ${BLOCKS}`} />
-      <div className="calm-row">
-        <Button size="sm" onClick={props.onToggle}>
-          {main}
+      <TimeDisk phase={focus.phase} name={NAMES[focus.phase]} left={left} endsAt={focus.endsAt} paused={paused} label={`${NAMES[focus.phase]}, ${clock(left)} left`} />
+      <CycleStrip focus={focus} left={left} />
+      <div className="calm-controls">
+        <IconButton label="Reset" onClick={props.onReset} style={{ border: "1px solid var(--line-2)" }}>
+          <Icon name="reset" />
+        </IconButton>
+        <Button onClick={props.onToggle} icon={<Icon name={running ? "pause" : "play"} />} style={{ minWidth: 112, height: 36, justifyContent: "center", borderRadius: "var(--radius-pill)" }}>
+          {running ? "Pause" : paused ? "Resume" : "Start"}
         </Button>
-        <Button size="sm" variant="secondary" onClick={props.onSkip}>
-          Skip
-        </Button>
-        <Button size="sm" variant="ghost" onClick={props.onReset}>
-          Reset
-        </Button>
+        <IconButton label="Skip" onClick={props.onSkip} style={{ border: "1px solid var(--line-2)" }}>
+          <Icon name="skip" />
+        </IconButton>
       </div>
       {onBreak ? (
         <div className="calm-break">
           <p className="calm-break-quote">{`“${quote.text}”`}</p>
-          <div className="calm-who">
-            <span className="calm-author">{quote.author}</span>
-            <span className="calm-source">{quote.source}</span>
-          </div>
+          <span className="calm-break-author">{quote.author}</span>
           <div>
-            <Button size="sm" variant="secondary" onClick={props.onBreathe}>
+            <Button size="sm" variant="secondary" onClick={props.onBreathe} style={{ borderRadius: "var(--radius-pill)" }}>
               Breathe 4-7-8
             </Button>
           </div>
         </div>
-      ) : null}
+      ) : (
+        <WeekStrip blocks={props.blocks} />
+      )}
     </div>
   );
 }

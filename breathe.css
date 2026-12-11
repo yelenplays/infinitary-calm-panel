@@ -1,0 +1,97 @@
+/* Breathe: the bloom, the words, the wave of one round and the rounds. */
+.calm-bloom {
+  display: block;
+  width: 240px;
+  height: 200px;
+}
+
+.calm-core {
+  fill: var(--accent-dim);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.calm-echo {
+  fill: none;
+  stroke: var(--line-2);
+  stroke-width: 1;
+}
+
+.calm-echo.far {
+  stroke: var(--line-1);
+}
+
+.calm-words {
+  color: var(--fg-1);
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+}
+
+.calm-hint {
+  margin-top: calc(-1 * var(--space-2));
+  color: var(--fg-2);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+.calm-wave {
+  display: block;
+  width: 100%;
+  max-width: 268px;
+}
+
+.calm-wave-line,
+.calm-wave-done {
+  fill: none;
+  stroke: var(--line-2);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.calm-wave-done {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+.calm-wave-dot {
+  fill: var(--accent);
+  stroke: var(--bg-1);
+  stroke-width: 2;
+}
+
+.calm-breath-foot {
+  display: flex;
+  align-self: stretch;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.calm-dots {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.calm-dot {
+  box-sizing: border-box;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--line-2);
+}
+
+.calm-dot.done {
+  background: var(--accent);
+}
+
+.calm-dot.now {
+  border: 1.5px solid var(--accent);
+  background: transparent;
+}
+
+.calm-dots-text {
+  color: var(--fg-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}

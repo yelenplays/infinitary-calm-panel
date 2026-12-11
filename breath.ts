@@ -6,19 +6,20 @@ export type Step = {
   seconds: number;
   words: string;
   hint: string;
-  /** The circle is wide at the end of this step. */
-  wide: boolean;
   round: number;
 };
 
 export const ROUNDS = 4;
 
+/** The volume before Start. */
+export const REST_VOLUME = 0.35;
+
 export const STEPS: Step[] = [
-  { kind: "lead", seconds: 4, words: "Breathe out fully", hint: "Through your mouth, with a whoosh.", wide: false, round: 0 },
+  { kind: "lead", seconds: 4, words: "Breathe out fully", hint: "Through your mouth, with a whoosh.", round: 0 },
   ...Array.from({ length: ROUNDS }, (_, i): Step[] => [
-    { kind: "in", seconds: 4, words: "Breathe in", hint: "Quietly, through your nose.", wide: true, round: i + 1 },
-    { kind: "hold", seconds: 7, words: "Hold", hint: "Easy, no strain.", wide: true, round: i + 1 },
-    { kind: "out", seconds: 8, words: "Breathe out", hint: "Through your mouth, with a whoosh.", wide: false, round: i + 1 },
+    { kind: "in", seconds: 4, words: "Breathe in", hint: "Quietly, through your nose.", round: i + 1 },
+    { kind: "hold", seconds: 7, words: "Hold", hint: "Easy, no strain.", round: i + 1 },
+    { kind: "out", seconds: 8, words: "Breathe out", hint: "Through your mouth, with a whoosh.", round: i + 1 },
   ]).flat(),
 ];
 
@@ -32,4 +33,21 @@ export function breathAt(ms: number): { step: Step; count: number } | null {
     t -= step.seconds;
   }
   return null;
+}
+
+const ease = (x: number) => (x < 0.5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2);
+
+/** How full the lungs are `ms` after Start, 0 to 1. The first exhale starts part full; after the last round, 0. */
+export function volumeAt(ms: number): number {
+  let t = Math.max(0, ms) / 1000;
+  for (const step of STEPS) {
+    if (t < step.seconds) {
+      const x = ease(t / step.seconds);
+      if (step.kind === "lead") return REST_VOLUME * (1 - x);
+      if (step.kind === "hold") return 1;
+      return step.kind === "in" ? x : 1 - x;
+    }
+    t -= step.seconds;
+  }
+  return 0;
 }

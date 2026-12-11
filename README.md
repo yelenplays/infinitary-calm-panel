@@ -5,11 +5,11 @@ It holds three quiet things for a working day: a Pomodoro focus timer, a guided 
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/calm-dark.png">
-  <img src="docs/calm-light.png" alt="The three views of Calm side by side: the Focus timer with 18:00 left, the Breathe view holding at count 3, and a Benjamin Franklin quote with its source">
+  <img src="docs/calm-light.png" alt="The three views of Calm side by side: the Focus time disk with 18:00 left above the week's squares, the Breathe view holding at count 3, and a Marcus Aurelius quote in large type">
 </picture>
 
 ```text
-Add the panel from https://github.com/yelenplays/infinitary-calm-panel#v1.0.0
+Add the panel from https://github.com/yelenplays/infinitary-calm-panel#v1.1.0
 ```
 
 ## Contents
@@ -32,19 +32,19 @@ Add the panel from https://github.com/yelenplays/infinitary-calm-panel#v1.0.0
 
 | Part | What you get |
 | --- | --- |
-| **Focus** | A Pomodoro timer: 25 minute focus blocks, a 5 minute break after each, and a 20 minute break after every fourth block. |
-| **Breathe** | A guided 4-7-8 breath: four rounds of in for 4, hold for 7 and out for 8, with a circle that grows and shrinks with you. |
+| **Focus** | A Pomodoro timer drawn as a time disk: 25 minute focus blocks, a 5 minute break after each, a 20 minute break after every fourth, and a square for each block you finish this week. |
+| **Breathe** | A guided 4-7-8 breath: four rounds of in for 4, hold for 7 and out for 8, with a bloom that grows and shrinks with you. |
 | **Quote** | Forty short quotes from writers, philosophers and leaders, each with its author and the work it comes from. |
 
 Calm asks for no access to anything of yours and sends nothing anywhere.
-It keeps three small things in its own storage: the timer, which quote is current and the tab you used last.
+It keeps a few small things in its own storage: the timer, which quote is current, the tab you used last and when you finished focus blocks in the last 14 days.
 
 ## Add it to Infinitary
 
 1. Tell Infinitary, in the message box:
 
    ```text
-   Add the panel from https://github.com/yelenplays/infinitary-calm-panel#v1.0.0
+   Add the panel from https://github.com/yelenplays/infinitary-calm-panel#v1.1.0
    ```
 
 2. Infinitary fetches the files, checks them and shows a card titled **Add the Calm panel by yelenplays?**
@@ -53,7 +53,7 @@ It keeps three small things in its own storage: the timer, which quote is curren
    **Don't add** turns it down and deletes what was fetched.
 
 Calm lands at the top of the right rail.
-Keep the `#v1.0.0` at the end of the address: it names the release Infinitary installs.
+Keep the `#v1.1.0` at the end of the address: it names the release Infinitary installs.
 
 To take Calm away again, see [Remove a panel](https://docs.getinfinitary.com/panels/#remove-a-panel) in Infinitary's documentation.
 
@@ -66,15 +66,17 @@ It opens on the tab you used last.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/focus-dark.png">
-  <img src="docs/focus-light.png" width="302" alt="The Focus tab: a ring two thirds full around 18:00 and the word Focus, dots for block 2 of 4, and the buttons Pause, Skip and Reset">
+  <img src="docs/focus-light.png" width="302" alt="The Focus tab: a time disk with 18:00 left that ends at 14:18, a strip showing block 2 of 4, the buttons Reset, Pause and Skip, and squares for the blocks finished this week">
 </picture>
 
 - **Start** begins a 25 minute focus block.
-  The ring empties as the time runs down.
+  The colored band shrinks back to 12 o'clock as the time runs down, and the middle says when the block ends.
 - **Pause** stops the clock, and **Resume** carries on where it stopped.
-- **Skip** ends the block or break you are in, at once.
-- **Reset** goes back to the first block, stopped.
-- The dots under the ring show which of the four blocks you are in.
+- The round button with the forward arrow, **Skip**, ends the block or break you are in, at once.
+- The round button with the circling arrow, **Reset**, goes back to the first block, stopped.
+- The strip under the disk draws the whole cycle to scale: four blocks, three short breaks and the long one.
+- **This week** shows one square for each focus block that ran to its end, Monday to Sunday, with today's count and minutes.
+  A block you skip or reset adds none.
 
 When a focus block ends, its break starts by itself.
 When a break ends, the next block waits for you to press **Start**.
@@ -91,12 +93,12 @@ A folded Calm still shows one short line in its header, such as `Focus · 18 min
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/break-dark.png">
-  <img src="docs/break-light.png" width="302" alt="A short break with 03:30 left, two filled dots for block 2 of 4, and below the timer a Thich Nhat Hanh quote with its source and a Breathe 4-7-8 button">
+  <img src="docs/break-light.png" width="302" alt="A short break with 03:30 left on an outlined disk, two blocks filled in the strip, and below the buttons a Thich Nhat Hanh quote and a Breathe 4-7-8 button">
 </picture>
 
 A short break lasts 5 minutes; after the fourth block, the long break lasts 20.
 
-During a break, a quote shows under the timer.
+During a break, the disk turns pale and a quote takes the place of the week's squares.
 Each break brings the next quote.
 **Breathe 4-7-8** opens the Breathe tab and starts a breath at once.
 
@@ -104,7 +106,7 @@ Each break brings the next quote.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/breathe-dark.png">
-  <img src="docs/breathe-light.png" width="302" alt="The Breathe tab in round 2 of 4: a wide circle with the count 3, the word Hold with the hint Easy, no strain, and the hold 7 bar lit between in 4 and out 8">
+  <img src="docs/breathe-light.png" width="302" alt="The Breathe tab in round 1 of 4: a wide bloom with the count 3, the word Hold with the hint Easy, no strain, and a dot on the flat top of the 4-7-8 wave">
 </picture>
 
 Calm guides the 4-7-8 breath that Dr. Andrew Weil teaches, at one count per second.
@@ -121,8 +123,8 @@ Calm guides the 4-7-8 breath that Dr. Andrew Weil teaches, at one count per seco
    | Out | 8 | Breathe out. Through your mouth, with a whoosh. |
 
 The whole breath takes 80 seconds.
-The circle grows while you breathe in, stays wide while you hold and shrinks while you breathe out.
-The number in the circle counts the seconds of each step, the bars show which step you are in, and the dots show the round.
+The bloom grows while you breathe in, stays wide while you hold and shrinks while you breathe out.
+The number in it counts the seconds of each step, a dot rides the wave below to show where you are, and the small dots show the round.
 
 **Stop** ends the breath early.
 When all four rounds are done, the panel says **Done** and **Again** starts another breath.
@@ -132,11 +134,11 @@ If you feel lightheaded, stop and breathe normally.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/quote-dark.png">
-  <img src="docs/quote-light.png" width="302" alt="The Quote tab: What stands in the way becomes the way, by Marcus Aurelius, from Meditations 5.20 in the Hays translation, with a Next button">
+  <img src="docs/quote-light.png" width="302" alt="The Quote tab: What stands in the way becomes the way in large type, by Marcus Aurelius with the initials MA, quote 16 of 40, with Back and Next buttons">
 </picture>
 
-The Quote tab shows the current quote, its author and its source.
-**Next** moves on to the next one.
+The Quote tab shows the current quote in large type, with its author, its source and its number.
+The two arrow buttons, **Back** and **Next**, move through the list.
 The quotes come in a fixed order and start again after the fortieth.
 The Quote tab and the breaks share the same place in the list.
 
@@ -167,7 +169,7 @@ These are the things you can set, and where:
 | Keys for its commands | **Settings**, **Keyboard**. |
 | Colors | **Settings**, **Appearance**, **Theme**. Calm follows the theme you pick; see [Light and dark](#light-and-dark). |
 | How loud the bell is | Your computer's volume. Calm has no switch of its own for the bell. |
-| Motion | Your system's reduced motion setting. With it on, the breathing circle changes size at once instead of gliding. |
+| Motion | Your system's reduced motion setting. With it on, the breathing bloom steps once a second instead of gliding. |
 
 The lengths of blocks, breaks and breaths are part of Calm's code.
 To change them, see [Change it](#change-it).
@@ -180,6 +182,7 @@ To change them, see [Change it](#change-it).
 | Blocks before the long break | 4 | `BLOCKS` in `focus.ts` |
 | Breathing rounds | 4 | `ROUNDS` in `breath.ts` |
 | Breath steps | in 4, hold 7, out 8 seconds | `STEPS` in `breath.ts` |
+| How long finished blocks are kept | 14 days | `KEEP_MS` in `week.ts` |
 | Bell | 528 Hz with a quieter fifth above, fading over 2 seconds | `ring` in `sound.ts` |
 
 See also [Panels](https://docs.getinfinitary.com/panels/) and [Settings](https://docs.getinfinitary.com/settings/) in Infinitary's documentation.
@@ -188,7 +191,7 @@ See also [Panels](https://docs.getinfinitary.com/panels/) and [Settings](https:/
 
 Calm draws only with Infinitary's own color tokens, such as `--accent`, `--fg-1` and `--line-1`.
 So it follows whichever theme you choose in **Settings**, **Appearance**, **Theme**: Light, Dark or any of the others, with nothing to set in Calm.
-The ring, the breathing circle and the lit tab take the theme's accent color.
+The time disk, the breathing bloom, the week's squares and the lit tab's icon take the theme's accent color.
 
 | Light | Dark |
 | --- | --- |
@@ -198,7 +201,7 @@ The pictures in this README switch with your GitHub theme, so this table is the 
 
 ## Change it
 
-Calm is small on purpose: under 800 lines of TypeScript, React and CSS in eight files, plus `manifest.json`.
+Calm is small on purpose: under 1,400 lines of TypeScript, React and CSS in seventeen files, plus `manifest.json`.
 It uses Infinitary's own buttons and color tokens.
 
 | File | What it holds |
@@ -206,12 +209,18 @@ It uses Infinitary's own buttons and color tokens.
 | `manifest.json` | The panel's title, its place on the rail and its three commands. |
 | `panel.tsx` | The tabs, and how the timer, breath and quotes work together. |
 | `focus.ts` | The timer as plain data: lengths, blocks, start, pause, skip and catching up. |
-| `focus-view.tsx` | The Focus tab: the ring, the dots, the buttons and the break quote. |
+| `focus-view.tsx` | The Focus tab: the buttons, the break quote and the parts below. |
+| `time-disk.tsx` | The time left as a band with minute ticks. |
+| `cycle-strip.tsx` | The whole cycle to scale. |
+| `week.ts` | Which focus blocks ran to their end, and the count for each day. |
+| `week-strip.tsx` | The week's squares. |
 | `breath.ts` | The 4-7-8 steps, their seconds and their words. |
-| `breathe-view.tsx` | The Breathe tab: the circle, the step bars and the rounds. |
+| `breathe-view.tsx` | The Breathe tab: the bloom, the wave and the rounds. |
 | `quotes.ts` | The forty quotes, each as text, author and source. |
+| `quote-view.tsx` | The Quote tab. |
+| `icons.tsx` | The small drawings on the tabs and buttons. |
 | `sound.ts` | The bell, made in the window with the Web Audio API. |
-| `calm.css` | The look, in Infinitary's color, spacing and type tokens. |
+| `calm.css`, `focus.css`, `breathe.css`, `quote.css` | The look, in Infinitary's color, spacing and type tokens: what all tabs share, then one file per tab. |
 
 ### Make your own version
 
@@ -221,14 +230,14 @@ It uses Infinitary's own buttons and color tokens.
    - **More quotes.** Add a row to `LIST` in `quotes.ts` as `["Text.", "Author", "Source, year"]`.
    - **Fewer or more breaths.** Change `ROUNDS` in `breath.ts`.
    - **Another bell.** Change the two frequencies in `ring` in `sound.ts`.
-   - **Another look.** Edit `calm.css`. Keep to the app's tokens, such as `var(--accent)`, so every theme still works.
+   - **Another look.** Edit the `.css` files. Keep to the app's tokens, such as `var(--accent)`, so every theme still works.
 3. Make sure `manifest.json` names you and a version, right after `"api": 2`.
    Infinitary adds a panel from an address only when both are there.
 
    ```json
    "api": 2,
    "name": "your-github-name",
-   "version": "1.1.0",
+   "version": "1.2.0",
    ```
 
 4. Try it before you publish it, by telling Infinitary to add the panel from your folder:
@@ -241,14 +250,14 @@ It uses Infinitary's own buttons and color tokens.
 
    ```sh
    git commit -am "feat: 50 minute focus blocks"
-   git tag v1.1.0
-   git push origin main v1.1.0
+   git tag v1.2.0
+   git push origin main v1.2.0
    ```
 
 6. Tell Infinitary:
 
    ```text
-   Add the panel from https://github.com/your-github-name/infinitary-calm-panel#v1.1.0
+   Add the panel from https://github.com/your-github-name/infinitary-calm-panel#v1.2.0
    ```
 
 A panel added from an address may not ship server code, so keep Calm without a `server.ts`, or Infinitary refuses to add it.
