@@ -1,13 +1,18 @@
 import type { PanelProps } from "@infinitary/contracts";
-import { Button, focusWithRing } from "@infinitary/ui";
+import { focusWithRing } from "@infinitary/ui";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ROUNDS, breathAt } from "./breath";
 import { BreatheView } from "./breathe-view";
 import styles from "./calm.css";
+import breatheStyles from "./breathe.css";
 import { advance, catchUp, leftMs, pause, readFocus, reset, start, type Focus } from "./focus";
+import focusStyles from "./focus.css";
 import { FocusView } from "./focus-view";
-import { quoteAt } from "./quotes";
+import { Icon } from "./icons";
+import { QUOTES, QuoteView } from "./quote-view";
+import quoteStyles from "./quote.css";
 import { playTone, readySound } from "./sound";
+import { endedBlocks, readBlocks, recordBlocks } from "./week";
 
 type Tab = "focus" | "breathe" | "quote";
 
@@ -31,6 +36,7 @@ export default function Panel({ store, asks, rail }: PanelProps) {
   const [focus, setFocus] = useState<Focus | null>(null);
   const [breath, setBreath] = useState<number | "done" | null>(null);
   const [now, setNow] = useState(() => Date.now());
+  const [blocks, setBlocks] = useState<number[]>([]);
   const latest = useRef<Focus | null>(null);
   /** A command that arrived before the timer was read. */
   const waiting = useRef<((f: Focus, time: number) => Focus) | null>(null);
@@ -61,15 +67,21 @@ export default function Panel({ store, asks, rail }: PanelProps) {
   const refresh = useCallback(() => {
     void store.get("focus").then((value) => {
       const held = readFocus(value);
-      const current = catchUp(held, Date.now());
+      const time = Date.now();
+      const current = catchUp(held, time);
+      recordBlocks(store, endedBlocks(held, time));
       if (current.endsAt !== held.endsAt) save(current);
       else take(current);
     });
   }, [store, save, take]);
 
   useEffect(() => {
-    refresh();
-    return store.subscribe(refresh);
+    const read = () => {
+      refresh();
+      void store.get("blocks").then((value) => setBlocks(readBlocks(value)));
+    };
+    read();
+    return store.subscribe(read);
   }, [store, refresh]);
 
   // The last tab is read once: another window's tab never moves this one.
@@ -111,9 +123,12 @@ export default function Panel({ store, asks, rail }: PanelProps) {
       }
       readySound();
       const time = Date.now();
+      // A block that ran out just before this press still counts. Read from the store, before the save below:
+      // this window's copy may miss another window's Pause or Reset, and would count a block that never ran out.
+      void store.get("focus").then((value) => recordBlocks(store, endedBlocks(readFocus(value), time)));
       save({ ...change(catchUp(held, time), time), by: PAGE });
     },
-    [save],
+    [store, save],
   );
 
   useEffect(() => {
@@ -141,9 +156,12 @@ export default function Panel({ store, asks, rail }: PanelProps) {
     setBreath(Date.now());
   }, [show]);
 
-  const nextQuote = () => {
+  const turnQuote = (by: 1 | -1) => {
     const held = latest.current;
-    if (held) save({ ...held, quote: held.quote + 1 });
+    if (!held) return;
+    // The stored number never goes below 0, so Back from the first quote goes to the last.
+    const quote = held.quote + by;
+    save({ ...held, quote: quote < 0 ? QUOTES - 1 : quote });
   };
 
   useEffect(
@@ -178,14 +196,13 @@ export default function Panel({ store, asks, rail }: PanelProps) {
     rail?.summarize(summary ? [{ text: summary }] : null);
   }, [rail, summary]);
 
-  const quote = quoteAt(focus?.quote ?? 0);
-
   return (
     <div className="calm" onPointerDown={claim} onKeyDown={claim}>
-      <style>{styles}</style>
+      <style>{styles + focusStyles + breatheStyles + quoteStyles}</style>
       <div className="calm-tabs" role="group" aria-label="Calm views" ref={tabs}>
         {TABS.map(({ id, label }) => (
           <button key={id} type="button" className="calm-tab" aria-pressed={tab === id} onClick={() => show(id)}>
+            <Icon name={id} />
             {label}
           </button>
         ))}
@@ -194,6 +211,7 @@ export default function Panel({ store, asks, rail }: PanelProps) {
         <FocusView
           focus={focus}
           now={now}
+          blocks={blocks}
           onToggle={() => act((f, time) => (f.endsAt === null ? start(f, time) : pause(f, time)))}
           onSkip={() => act((f, time) => advance(f, time))}
           onReset={() => act((f) => reset(f))}
@@ -203,18 +221,7 @@ export default function Panel({ store, asks, rail }: PanelProps) {
       {tab === "breathe" ? (
         <BreatheView startedAt={breath} now={now} onToggle={() => (typeof breath === "number" ? setBreath(null) : breathe())} />
       ) : null}
-      {tab === "quote" && focus ? (
-        <div className="calm-view calm-quote-view">
-          <p className="calm-quote">{`“${quote.text}”`}</p>
-          <div className="calm-who">
-            <span className="calm-author">{quote.author}</span>
-            <span className="calm-source">{quote.source}</span>
-          </div>
-          <Button size="sm" variant="secondary" onClick={nextQuote}>
-            Next
-          </Button>
-        </div>
-      ) : null}
+      {tab === "quote" && focus ? <QuoteView index={focus.quote} onBack={() => turnQuote(-1)} onNext={() => turnQuote(1)} /> : null}
     </div>
   );
 }
