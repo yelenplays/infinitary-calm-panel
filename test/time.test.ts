@@ -1,5 +1,4 @@
 // Property tests for time.ts with a seeded generator and no packages.
-// Intent source: PERS-39 approved plan (calm-knoepfe-bauen), 8 properties with >= 1000 runs each.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -105,7 +104,7 @@ prop("arrival order never matters (two windows, one answer)", (r) => {
   assert.deepEqual(view(EMPTY, shuffled, now), view(EMPTY, list, now));
 });
 
-// ab04b71: a window behind another window's Pause or Reset counted a block that never ran out.
+// A window behind another window's Pause or Reset counted a block that never ran out.
 prop("a paused or reset block never becomes a week square", (r) => {
   const list = presses(r, 2 + Math.floor(r() * 12));
   const now = list.at(-1)!.at + 3 * 3600_000;
@@ -119,9 +118,11 @@ prop("a paused or reset block never becomes a week square", (r) => {
   }
 });
 
-// 94016db: a boundary race and a page id that changed on reload kept the tone silent.
+// A boundary race and a page id that changed on reload kept the tone silent.
 prop("each end rings once, in the window of the last press, also after a reload", (r) => {
   const list = presses(r, 2 + Math.floor(r() * 10), 30 * 60);
+  const sorted = [...list].sort((a, b) => a.at - b.at || (a.win < b.win ? -1 : a.win > b.win ? 1 : 0) || (a.kind < b.kind ? -1 : a.kind > b.kind ? 1 : 0));
+  const ownerBefore = (endAt: number) => sorted.filter((p) => p.at < endAt).at(-1)?.win ?? "";
   const stop = list.at(-1)!.at + 2 * 3600_000;
   // `heard` is what each window keeps with rail.keep, so a reload starts from it.
   const heard: Record<string, number> = { A: T0, B: T0 };
@@ -129,7 +130,7 @@ prop("each end rings once, in the window of the last press, also after a reload"
   const natural = new Map<number, string>();
   for (let t = T0; t <= stop; t += 1000 * (1 + Math.floor(r() * 60))) {
     const v = view(EMPTY, list.filter((p) => p.at <= t), t);
-    if (v.last) natural.set(v.last.at, v.last.owner);
+    if (v.last) natural.set(v.last.at, ownerBefore(v.last.at));
     for (const win of ["A", "B"]) {
       const end = ring(v, win, heard[win]!, t);
       if (!end) continue;
@@ -139,7 +140,8 @@ prop("each end rings once, in the window of the last press, also after a reload"
   }
   for (const [at, wins] of rings) assert.equal(wins.length, 1, `end ${at} rang in ${wins.join(", ")}`);
   for (const [at, owner] of natural) {
-    if (owner) assert.deepEqual(rings.get(at), [owner], `end ${at} did not ring in ${owner}`);
+    assert.ok(owner.length > 0, `end ${at} had no press before it`);
+    assert.deepEqual(rings.get(at), [owner], `end ${at} did not ring in ${owner}`);
   }
 });
 
@@ -188,7 +190,7 @@ prop("moving the old focus and blocks keys loses no square", (r) => {
 });
 
 test("a fresh timer is block 1, waiting", () => {
-  assert.deepEqual(view(EMPTY, [], T0).state, FIRST);
+  assert.deepEqual(view(EMPTY, [], T0).state, { phase: "focus", block: 1, endsAt: null, leftMs: null, quote: 0 });
   assert.equal(FRESH_MS, 180_000);
 });
 

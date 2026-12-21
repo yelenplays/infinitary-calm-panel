@@ -37,7 +37,7 @@ Add the panel from https://github.com/yelenplays/infinitary-calm-panel#v1.3.0
 | **Quote** | Forty short quotes from writers, philosophers and leaders, each with its author and the work it comes from. |
 
 Calm asks for no access to anything of yours and sends nothing anywhere.
-It keeps a few small things in its own storage: the timer, which quote is current, the tab you used last and when you finished focus blocks in the last 14 days.
+It keeps a few small things in its own storage: each button press from the last 14 days (with a random window name), a start point that rolls older presses up, and the tab you used last.
 
 ## Add it to Infinitary
 
@@ -184,7 +184,7 @@ To change them, see [Change it](#change-it).
 | Blocks before the long break | 4 | `BLOCKS` in `time.ts` |
 | Breathing rounds | 4 | `ROUNDS` in `breath.ts` |
 | Breath steps | in 4, hold 7, out 8 seconds | `STEPS` in `breath.ts` |
-| How long finished blocks are kept | 14 days | `KEEP_MS` in `week.ts` |
+| How long finished blocks are kept | 14 days | `KEEP_MS` in `time.ts` |
 | Bell | Focus end: C5 then G5 (523 and 784 Hz), fading over 2 seconds. Break end: one softer E5 (659 Hz) | `FOCUS_CHIME` and `BREAK_CHIME` in `sound.ts` |
 
 See also [Panels](https://docs.getinfinitary.com/panels/) and [Settings](https://docs.getinfinitary.com/settings/) in Infinitary's documentation.
