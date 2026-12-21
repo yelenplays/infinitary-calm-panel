@@ -2,8 +2,7 @@
 .calm {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-1) 0;
+  gap: var(--space-2);
   font-family: var(--font-ui);
 }
 
@@ -21,8 +20,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  height: 28px;
+  gap: var(--space-1);
+  padding: 0 var(--space-1);
+  height: 26px;
   border: 1px solid transparent;
   border-radius: var(--radius-pill);
   background: transparent;
@@ -57,7 +57,29 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-2);
+}
+
+.calm-hero {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  align-self: stretch;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.calm-words {
+  color: var(--fg-1);
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-tight);
+}
+
+.calm-hint {
+  color: var(--fg-2);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  margin-top: var(--space-1);
 }
 
 .calm-svg-label {
@@ -68,11 +90,4 @@
 
 .calm-svg-label.now {
   fill: var(--fg-1);
-}
-
-.calm-time {
-  fill: var(--fg-1);
-  font-family: var(--font-mono);
-  font-size: calc(var(--text-xl) + 2px);
-  font-weight: var(--weight-medium);
 }

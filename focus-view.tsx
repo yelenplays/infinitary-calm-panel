@@ -1,12 +1,13 @@
 import { Button, IconButton } from "@infinitary/ui";
 import { CycleStrip } from "./cycle-strip";
-import { clock, leftMs, type Focus } from "./focus";
+import { LENGTH_MS, leftMs, type Focus } from "./focus";
 import { Icon } from "./icons";
 import { quoteAt } from "./quotes";
 import { TimeDisk } from "./time-disk";
 import { WeekStrip } from "./week-strip";
 
 const NAMES = { focus: "Focus", short: "Short break", long: "Long break" } as const;
+const endTime = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" });
 
 export function FocusView(props: {
   focus: Focus;
@@ -22,29 +23,39 @@ export function FocusView(props: {
   const left = Math.ceil(leftMs(focus, now) / 1000) * 1000;
   const onBreak = focus.phase !== "focus";
   const quote = quoteAt(focus.quote);
-  const running = focus.endsAt !== null;
+  const { endsAt } = focus;
+  const running = endsAt !== null;
   const paused = focus.pausedLeftMs !== null;
   return (
     <div className="calm-view">
-      <TimeDisk phase={focus.phase} name={NAMES[focus.phase]} left={left} endsAt={focus.endsAt} paused={paused} label={`${NAMES[focus.phase]}, ${clock(left)} left`} />
-      <CycleStrip focus={focus} left={left} />
-      <div className="calm-controls">
-        <IconButton label="Reset" onClick={props.onReset} style={{ border: "1px solid var(--line-2)" }}>
-          <Icon name="reset" />
-        </IconButton>
-        <Button onClick={props.onToggle} icon={<Icon name={running ? "pause" : "play"} />} style={{ minWidth: 112, height: 36, justifyContent: "center", borderRadius: "var(--radius-pill)" }}>
-          {running ? "Pause" : paused ? "Resume" : "Start"}
-        </Button>
-        <IconButton label="Skip" onClick={props.onSkip} style={{ border: "1px solid var(--line-2)" }}>
-          <Icon name="skip" />
-        </IconButton>
+      <div className="calm-hero">
+        <TimeDisk phase={focus.phase} left={left} />
+        <div className="calm-phase">
+          <div className="calm-words">{NAMES[focus.phase]}</div>
+          <div className="calm-hint">
+            {running ? `ends ${endTime.format(endsAt)}` : paused ? "paused" : `${LENGTH_MS[focus.phase] / 60_000} min`}
+          </div>
+          <div className="calm-controls">
+            <IconButton size={28} label="Reset" onClick={props.onReset} style={{ border: "1px solid var(--line-2)" }}>
+              <Icon name="reset" />
+            </IconButton>
+            <Button size="sm" onClick={props.onToggle} icon={<Icon name={running ? "pause" : "play"} />}
+              style={{ height: 28, padding: "0 var(--space-1)", gap: "var(--space-1)", justifyContent: "center", borderRadius: "var(--radius-pill)" }}>
+              {running ? "Pause" : paused ? "Resume" : "Start"}
+            </Button>
+            <IconButton size={28} label="Skip" onClick={props.onSkip} style={{ border: "1px solid var(--line-2)" }}>
+              <Icon name="skip" />
+            </IconButton>
+          </div>
+        </div>
       </div>
+      <CycleStrip focus={focus} left={left} />
       {onBreak ? (
         <div className="calm-break">
           <p className="calm-break-quote">{`“${quote.text}”`}</p>
-          <span className="calm-break-author">{quote.author}</span>
-          <div>
-            <Button size="sm" variant="secondary" onClick={props.onBreathe} style={{ borderRadius: "var(--radius-pill)" }}>
+          <div className="calm-break-foot">
+            <span className="calm-break-author">{quote.author}</span>
+            <Button size="sm" variant="secondary" onClick={props.onBreathe} style={{ paddingInline: "var(--space-2)", borderRadius: "var(--radius-pill)" }}>
               Breathe 4-7-8
             </Button>
           </div>

@@ -5,13 +5,25 @@ import { ROUNDS, breathAt } from "./breath";
 import { BreatheView } from "./breathe-view";
 import styles from "./calm.css";
 import breatheStyles from "./breathe.css";
-import { advance, catchUp, leftMs, pause, readFocus, reset, start, type Focus } from "./focus";
+import {
+  FRESH_END_MS,
+  advance,
+  catchUp,
+  leftMs,
+  naturalEnd,
+  pause,
+  readFocus,
+  reset,
+  start,
+  type Focus,
+  type NaturalEnd,
+} from "./focus";
 import focusStyles from "./focus.css";
 import { FocusView } from "./focus-view";
 import { Icon } from "./icons";
 import { QUOTES, QuoteView } from "./quote-view";
 import quoteStyles from "./quote.css";
-import { playTone, readySound } from "./sound";
+import { playTone } from "./sound";
 import { endedBlocks, readBlocks, recordBlocks } from "./week";
 
 type Tab = "focus" | "breathe" | "quote";
@@ -22,12 +34,10 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "quote", label: "Quote" },
 ];
 
-/** This page, so that of several open windows only the one last used plays the tone. */
+/** This page instance: the window last used for the timer chimes immediately; others wait briefly. */
 const PAGE = Math.random().toString(36).slice(2);
-
-/** A tone for an end noticed later than this is old news, such as after a restart. */
-const FRESH_END_MS = 90_000;
-const SKEW_MS = 2_000;
+/** Grace period for the owning page to chime first before a remounted or other open window steps in. */
+const FALLBACK_CHIME_MS = 2_000;
 
 const isTab = (value: unknown): value is Tab => TABS.some((tab) => tab.id === value);
 
@@ -42,38 +52,94 @@ export default function Panel({ store, asks, rail }: PanelProps) {
   const waiting = useRef<((f: Focus, time: number) => Focus) | null>(null);
   const picked = useRef(false);
   const tabs = useRef<HTMLDivElement>(null);
+  const chimedEnds = useRef<Set<number>>(new Set());
+  const fallbackTimers = useRef<Map<number, ReturnType<typeof setTimeout>>>(new Map());
+  const refreshing = useRef(false);
+  const refreshQueued = useRef(false);
 
-  // Every new timer state passes here, from this page or from the store.
-  const take = useCallback((next: Focus) => {
-    const before = latest.current;
-    const time = Date.now();
-    const ended = before?.endsAt;
-    // A natural end always changes the phase. Another computer's clock may be a moment ahead.
-    if (before?.by === PAGE && ended && ended - time < SKEW_MS && time - ended < FRESH_END_MS && next.phase !== before.phase) playTone();
+  useEffect(() => {
+    const timers = fallbackTimers.current;
+    return () => {
+      for (const timer of timers.values()) clearTimeout(timer);
+      timers.clear();
+    };
+  }, []);
+
+  const apply = useCallback((next: Focus, time = Date.now()) => {
     latest.current = next;
     setNow(time);
     setFocus(next);
   }, []);
 
   const save = useCallback(
-    (next: Focus) => {
-      take(next);
+    (next: Focus, time = Date.now()) => {
+      apply(next, time);
       void store.set("focus", next);
     },
-    [store, take],
+    [store, apply],
+  );
+
+  const scheduleFallbackChime = useCallback(
+    (end: NaturalEnd) => {
+      if (chimedEnds.current.has(end.endedAt) || fallbackTimers.current.has(end.endedAt)) return;
+      const timer = setTimeout(() => {
+        fallbackTimers.current.delete(end.endedAt);
+        if (chimedEnds.current.has(end.endedAt)) return;
+        void store.get("focus").then((value) => {
+          const stored = readFocus(value);
+          if (stored.chimed === end.endedAt || chimedEnds.current.has(end.endedAt)) return;
+          if (Date.now() - end.endedAt >= FRESH_END_MS) return;
+          chimedEnds.current.add(end.endedAt);
+          playTone(end.phase === "focus" ? "focus" : "break");
+        });
+      }, FALLBACK_CHIME_MS);
+      fallbackTimers.current.set(end.endedAt, timer);
+    },
+    [store],
   );
 
   // Always starts from what the store holds, so a window that lags cannot undo a newer Pause or Reset.
+  // Serialized so two ticks near a boundary cannot race and overwrite a freshly recorded chime.
   const refresh = useCallback(() => {
-    void store.get("focus").then((value) => {
-      const held = readFocus(value);
-      const time = Date.now();
-      const current = catchUp(held, time);
-      recordBlocks(store, endedBlocks(held, time));
-      if (current.endsAt !== held.endsAt) save(current);
-      else take(current);
-    });
-  }, [store, save, take]);
+    if (refreshing.current) {
+      refreshQueued.current = true;
+      return;
+    }
+    refreshing.current = true;
+    const run = async () => {
+      try {
+        do {
+          refreshQueued.current = false;
+          const value = await store.get("focus");
+          const held = readFocus(value);
+          const time = Date.now();
+          const current = catchUp(held, time);
+          recordBlocks(store, endedBlocks(held, time));
+          const end = naturalEnd(latest.current, held, current, time);
+          if (end && !chimedEnds.current.has(end.endedAt)) {
+            if (end.owner === PAGE) {
+              chimedEnds.current.add(end.endedAt);
+              playTone(end.phase === "focus" ? "focus" : "break");
+              const marked = { ...current, chimed: end.endedAt };
+              apply(marked, time);
+              await store.set("focus", marked);
+              continue;
+            }
+            scheduleFallbackChime(end);
+          }
+          if (current.endsAt !== held.endsAt) {
+            apply(current, time);
+            await store.set("focus", current);
+          } else {
+            apply(current, time);
+          }
+        } while (refreshQueued.current);
+      } finally {
+        refreshing.current = false;
+      }
+    };
+    void run();
+  }, [store, apply, scheduleFallbackChime]);
 
   useEffect(() => {
     const read = () => {
@@ -104,6 +170,23 @@ export default function Panel({ store, asks, rail }: PanelProps) {
     return () => clearInterval(timer);
   }, [ticking, refresh]);
 
+  // Wake at the exact deadline and on return to the window even when repeating intervals are throttled.
+  const endsAt = focus?.endsAt ?? null;
+  useEffect(() => {
+    if (endsAt === null) return;
+    const wake = setTimeout(() => refresh(), Math.max(0, endsAt - Date.now()) + 25);
+    const onShow = () => {
+      if (!document.hidden) refresh();
+    };
+    document.addEventListener("visibilitychange", onShow);
+    window.addEventListener("focus", onShow);
+    return () => {
+      clearTimeout(wake);
+      document.removeEventListener("visibilitychange", onShow);
+      window.removeEventListener("focus", onShow);
+    };
+  }, [endsAt, refresh]);
+
   const show = useCallback(
     (next: Tab) => {
       picked.current = true;
@@ -113,7 +196,7 @@ export default function Panel({ store, asks, rail }: PanelProps) {
     [store],
   );
 
-  /** A change the captain made to the timer: this page now owns its tone. */
+  /** A change the captain made to the timer: this page now owns its tone, and manual skips do not chime. */
   const act = useCallback(
     (change: (f: Focus, time: number) => Focus) => {
       const held = latest.current;
@@ -121,12 +204,14 @@ export default function Panel({ store, asks, rail }: PanelProps) {
         waiting.current = change;
         return;
       }
-      readySound();
       const time = Date.now();
       // A block that ran out just before this press still counts. Read from the store, before the save below:
       // this window's copy may miss another window's Pause or Reset, and would count a block that never ran out.
       void store.get("focus").then((value) => recordBlocks(store, endedBlocks(readFocus(value), time)));
-      save({ ...change(catchUp(held, time), time), by: PAGE });
+      const caught = catchUp(held, time);
+      const next = change(caught, time);
+      const chimed = caught.endsAt !== null && next.phase !== caught.phase ? caught.endsAt : next.chimed;
+      save({ ...next, by: PAGE, chimed }, time);
     },
     [store, save],
   );
@@ -140,7 +225,6 @@ export default function Panel({ store, asks, rail }: PanelProps) {
 
   /** Any click or key in the panel: the tone follows the captain to this window, also after a restart. */
   const claim = () => {
-    readySound();
     const held = latest.current;
     if (!held || held.endsAt === null || held.by === PAGE) return;
     void store.get("focus").then((value) => {

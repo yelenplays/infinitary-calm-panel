@@ -8,13 +8,13 @@ const ROUND = STEPS.slice(1, 4).reduce((sum, step) => sum + step.seconds, 0);
 
 const waveX = (second: number) => 6 + (256 * second) / ROUND;
 /** The first round of the real breath, so the wave and the bloom cannot disagree. */
-const waveY = (second: number) => 52 - 42 * volumeAt((LEAD + Math.min(second, ROUND - 0.001)) * 1000);
+const waveY = (second: number) => 38 - 30 * volumeAt((LEAD + Math.min(second, ROUND)) * 1000);
 
 /** One round's line from its start up to `until` seconds. */
 function wave(until: number): string {
   const seconds = [...Array.from({ length: Math.ceil(until * 10) }, (_, i) => i / 10), until];
   // The very end is the start of the next breath in: empty.
-  return `M${seconds.map((s) => `${waveX(s).toFixed(2)} ${(s >= ROUND ? 52 : waveY(s)).toFixed(2)}`).join("L")}`;
+  return `M${seconds.map((s) => `${waveX(s).toFixed(2)} ${waveY(s).toFixed(2)}`).join("L")}`;
 }
 
 const WHOLE = wave(ROUND);
@@ -71,24 +71,26 @@ export function BreatheView(props: { startedAt: number | "done" | null; now: num
   const rounds = done ? `${ROUNDS} of ${ROUNDS}` : round > 0 ? `${round} of ${ROUNDS}` : `${ROUNDS} rounds`;
   return (
     <div className="calm-view">
-      <svg className="calm-bloom" viewBox="0 0 240 200" role="img" aria-label="Breath bloom">
-        <circle className="calm-echo far" cx="120" cy="100" r={core + 20} />
-        <circle className="calm-echo" cx="120" cy="100" r={core + 10} />
-        <circle className="calm-core" cx="120" cy="100" r={core} />
-        <text className="calm-time" x="120" y="111" textAnchor="middle">
-          {at && step?.kind !== "lead" ? at.count : ""}
-        </text>
-      </svg>
-      <div className="calm-words" aria-live="polite">
-        {words}
+      <div className="calm-hero">
+        <svg className="calm-bloom" viewBox="20 0 200 200" role="img" aria-label="Breath bloom">
+          <circle className="calm-echo far" cx="120" cy="100" r={core + 20} />
+          <circle className="calm-echo" cx="120" cy="100" r={core + 10} />
+          <circle className="calm-core" cx="120" cy="100" r={core} />
+          <text className="calm-breath-count" x="120" y="115" textAnchor="middle">
+            {at && step?.kind !== "lead" ? at.count : ""}
+          </text>
+        </svg>
+        <div aria-live="polite">
+          <div className="calm-words">{words}</div>
+          <div className="calm-hint">{hint}</div>
+        </div>
       </div>
-      <div className="calm-hint">{hint}</div>
-      <svg className="calm-wave" viewBox="0 0 268 72" role="img" aria-label="One round: in 4, hold 7, out 8">
+      <svg className="calm-wave" viewBox="0 0 268 56" role="img" aria-label="One round: in 4, hold 7, out 8">
         <path className="calm-wave-line" d={WHOLE} />
         {second > 0 ? <path className="calm-wave-done" d={wave(second)} /> : null}
-        <circle className="calm-wave-dot" cx={waveX(second)} cy={second >= ROUND ? 52 : waveY(second)} r="5" />
+        <circle className="calm-wave-dot" cx={waveX(second)} cy={waveY(second)} r="5" />
         {LABELS.map((l) => (
-          <text key={l.kind} className={step?.kind === l.kind ? "calm-svg-label now" : "calm-svg-label"} x={waveX(l.at)} y="68" textAnchor="middle">
+          <text key={l.kind} className={step?.kind === l.kind ? "calm-svg-label now" : "calm-svg-label"} x={waveX(l.at)} y="52" textAnchor="middle">
             {l.label}
           </text>
         ))}
@@ -100,7 +102,7 @@ export function BreatheView(props: { startedAt: number | "done" | null; now: num
           ))}
           <span className="calm-dots-text">{rounds}</span>
         </div>
-        <Button onClick={props.onToggle} icon={<Icon name={running ? "stop" : done ? "again" : "play"} />} style={{ minWidth: 96, height: 36, justifyContent: "center", borderRadius: "var(--radius-pill)" }}>
+        <Button onClick={props.onToggle} icon={<Icon name={running ? "stop" : done ? "again" : "play"} />} style={{ minWidth: 88, height: 30, justifyContent: "center", borderRadius: "var(--radius-pill)" }}>
           {running ? "Stop" : done ? "Again" : "Start"}
         </Button>
       </div>

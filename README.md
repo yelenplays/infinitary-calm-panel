@@ -5,11 +5,11 @@ It holds three quiet things for a working day: a Pomodoro focus timer, a guided 
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/calm-dark.png">
-  <img src="docs/calm-light.png" alt="The three views of Calm side by side: the Focus time disk with 18:00 left above the week's squares, the Breathe view holding at count 3, and a Marcus Aurelius quote in large type">
+  <img src="docs/calm-light.png" alt="The three views of Calm side by side: the Focus time disk with 18:00 left beside the Pause button, above the week's squares; the Breathe bloom holding at count 3 beside the word Hold; and a Marcus Aurelius quote in large type">
 </picture>
 
 ```text
-Add the panel from https://github.com/yelenplays/infinitary-calm-panel#v1.1.0
+Add the panel from https://github.com/yelenplays/infinitary-calm-panel#v1.2.0
 ```
 
 ## Contents
@@ -44,7 +44,7 @@ It keeps a few small things in its own storage: the timer, which quote is curren
 1. Tell Infinitary, in the message box:
 
    ```text
-   Add the panel from https://github.com/yelenplays/infinitary-calm-panel#v1.1.0
+   Add the panel from https://github.com/yelenplays/infinitary-calm-panel#v1.2.0
    ```
 
 2. Infinitary fetches the files, checks them and shows a card titled **Add the Calm panel by yelenplays?**
@@ -53,7 +53,7 @@ It keeps a few small things in its own storage: the timer, which quote is curren
    **Don't add** turns it down and deletes what was fetched.
 
 Calm lands at the top of the right rail.
-Keep the `#v1.1.0` at the end of the address: it names the release Infinitary installs.
+Keep the `#v1.2.0` at the end of the address: it names the release Infinitary installs.
 
 To take Calm away again, see [Remove a panel](https://docs.getinfinitary.com/panels/#remove-a-panel) in Infinitary's documentation.
 
@@ -66,11 +66,12 @@ It opens on the tab you used last.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/focus-dark.png">
-  <img src="docs/focus-light.png" width="302" alt="The Focus tab: a time disk with 18:00 left that ends at 14:18, a strip showing block 2 of 4, the buttons Reset, Pause and Skip, and squares for the blocks finished this week">
+  <img src="docs/focus-light.png" width="302" alt="The Focus tab: a small time disk with 18:00 left, beside it Focus, ends 14:18 and the buttons Reset, Pause and Skip, then a strip showing block 2 of 4 and squares for the blocks finished this week">
 </picture>
 
 - **Start** begins a 25 minute focus block.
-  The colored band shrinks back to 12 o'clock as the time runs down, and the middle says when the block ends.
+  The colored band shrinks back to 12 o'clock as the time runs down, with the time left in the middle.
+  Beside the disk, Calm names the block or break and says when it ends.
 - **Pause** stops the clock, and **Resume** carries on where it stopped.
 - The round button with the forward arrow, **Skip**, ends the block or break you are in, at once.
 - The round button with the circling arrow, **Reset**, goes back to the first block, stopped.
@@ -81,9 +82,10 @@ It opens on the tab you used last.
 When a focus block ends, its break starts by itself.
 When a break ends, the next block waits for you to press **Start**.
 
-A soft bell rings at each end.
-It rings only in the Infinitary window where you last used Calm, so two open windows never ring together.
-An end that passed while Infinitary was closed does not ring.
+A bell rings at each end: two rising notes when a focus block ends, one softer note when a break ends.
+It rings in the Infinitary window where you last used Calm.
+If that window is gone, for example because it reloaded, another open Calm rings it two seconds later instead, so the end is not missed and two windows do not ring together.
+An end Calm notices more than three minutes late, such as one that passed while Infinitary was closed, does not ring.
 
 The timer keeps going while the panel is folded and while Infinitary is closed.
 When you come back, Calm catches up with every end that passed.
@@ -93,12 +95,12 @@ A folded Calm still shows one short line in its header, such as `Focus · 18 min
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/break-dark.png">
-  <img src="docs/break-light.png" width="302" alt="A short break with 03:30 left on an outlined disk, two blocks filled in the strip, and below the buttons a Thich Nhat Hanh quote and a Breathe 4-7-8 button">
+  <img src="docs/break-light.png" width="302" alt="A short break with 03:30 left on an outlined disk, Short break, ends 14:03 beside it, two blocks filled in the strip, and below a Thich Nhat Hanh quote with a Breathe 4-7-8 button">
 </picture>
 
 A short break lasts 5 minutes; after the fourth block, the long break lasts 20.
 
-During a break, the disk turns pale and a quote takes the place of the week's squares.
+During a break, the disk turns to an outline and a quote takes the place of the week's squares.
 Each break brings the next quote.
 **Breathe 4-7-8** opens the Breathe tab and starts a breath at once.
 
@@ -106,7 +108,7 @@ Each break brings the next quote.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/breathe-dark.png">
-  <img src="docs/breathe-light.png" width="302" alt="The Breathe tab in round 1 of 4: a wide bloom with the count 3, the word Hold with the hint Easy, no strain, and a dot on the flat top of the 4-7-8 wave">
+  <img src="docs/breathe-light.png" width="302" alt="The Breathe tab in round 1 of 4: a wide bloom with the count 3, beside it the word Hold with the hint Easy, no strain, and below a dot on the flat top of the 4-7-8 wave">
 </picture>
 
 Calm guides the 4-7-8 breath that Dr. Andrew Weil teaches, at one count per second.
@@ -134,7 +136,7 @@ If you feel lightheaded, stop and breathe normally.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/quote-dark.png">
-  <img src="docs/quote-light.png" width="302" alt="The Quote tab: What stands in the way becomes the way in large type, by Marcus Aurelius with the initials MA, quote 16 of 40, with Back and Next buttons">
+  <img src="docs/quote-light.png" width="302" alt="The Quote tab: What stands in the way becomes the way in large type after a quote mark, by Marcus Aurelius with the initials MA, quote 16 of 40, with Back and Next buttons">
 </picture>
 
 The Quote tab shows the current quote in large type, with its author, its source and its number.
@@ -183,7 +185,7 @@ To change them, see [Change it](#change-it).
 | Breathing rounds | 4 | `ROUNDS` in `breath.ts` |
 | Breath steps | in 4, hold 7, out 8 seconds | `STEPS` in `breath.ts` |
 | How long finished blocks are kept | 14 days | `KEEP_MS` in `week.ts` |
-| Bell | 528 Hz with a quieter fifth above, fading over 2 seconds | `ring` in `sound.ts` |
+| Bell | Focus end: C5 then G5 (523 and 784 Hz), fading over 2 seconds. Break end: one softer E5 (659 Hz) | `FOCUS_CHIME` and `BREAK_CHIME` in `sound.ts` |
 
 See also [Panels](https://docs.getinfinitary.com/panels/) and [Settings](https://docs.getinfinitary.com/settings/) in Infinitary's documentation.
 
@@ -201,7 +203,7 @@ The pictures in this README switch with your GitHub theme, so this table is the 
 
 ## Change it
 
-Calm is small on purpose: under 1,400 lines of TypeScript, React and CSS in seventeen files, plus `manifest.json`.
+Calm is small on purpose: about 1,500 lines of TypeScript, React and CSS in seventeen files, plus `manifest.json`.
 It uses Infinitary's own buttons and color tokens.
 
 | File | What it holds |
@@ -229,7 +231,7 @@ It uses Infinitary's own buttons and color tokens.
    - **Longer blocks.** Set `focus: 50 * 60_000` in `LENGTH_MS` in `focus.ts` for 50 minutes.
    - **More quotes.** Add a row to `LIST` in `quotes.ts` as `["Text.", "Author", "Source, year"]`.
    - **Fewer or more breaths.** Change `ROUNDS` in `breath.ts`.
-   - **Another bell.** Change the two frequencies in `ring` in `sound.ts`.
+   - **Another bell.** Change the notes in `FOCUS_CHIME` and `BREAK_CHIME` in `sound.ts`.
    - **Another look.** Edit the `.css` files. Keep to the app's tokens, such as `var(--accent)`, so every theme still works.
 3. Make sure `manifest.json` names you and a version, right after `"api": 2`.
    Infinitary adds a panel from an address only when both are there.

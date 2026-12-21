@@ -7,7 +7,7 @@ const WIDTH = 268;
 const COLUMN = WIDTH / 7;
 const NAMES = ["M", "T", "W", "T", "F", "S", "S"];
 
-/** Seven columns, one square per finished block, three to a row. */
+/** Keep every block, packing busier days into the same space. */
 export function WeekStrip({ blocks }: { blocks: number[] }) {
   // An idle panel still has to move to the next day at midnight.
   const [, setMinute] = useState(0);
@@ -17,8 +17,10 @@ export function WeekStrip({ blocks }: { blocks: number[] }) {
   }, []);
   const { days, today } = weekCounts(blocks, Date.now());
   const count = days[today]!;
-  const rows = Math.max(4, Math.ceil(Math.max(...days) / 3));
-  const base = rows * 10 + 7.5;
+  const peak = Math.max(...days);
+  const columns = Math.max(3, Math.ceil(Math.sqrt(peak)));
+  const step = 30 / columns;
+  const base = Math.ceil(peak / columns) * step + 3.5;
   return (
     <div className="calm-week">
       <div className="calm-week-head">
@@ -40,7 +42,9 @@ export function WeekStrip({ blocks }: { blocks: number[] }) {
               <g key={day}>
                 <line className="calm-week-base" x1={middle - 15} y1={base} x2={middle + 15} y2={base} />
                 {Array.from({ length: n }, (_, i) => (
-                  <rect key={i} className="calm-week-square" x={middle - 14 + (i % 3) * 10} y={base - 9.5 - Math.floor(i / 3) * 10} width="8" height="8" rx="1.5" />
+                  <rect key={i} className="calm-week-square"
+                    x={middle - 15 + (i % columns + 0.1) * step} y={base - (Math.floor(i / columns) + 1) * step}
+                    width={step * 0.8} height={step * 0.8} rx={step * 0.15} />
                 ))}
                 <text className={day === today ? "calm-svg-label now" : "calm-svg-label"} x={middle} y={base + 14} textAnchor="middle">
                   {NAMES[day]}
