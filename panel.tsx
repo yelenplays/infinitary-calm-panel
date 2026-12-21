@@ -5,28 +5,29 @@ import { ROUNDS, breathAt } from "./breath";
 import { BreatheView } from "./breathe-view";
 import styles from "./calm.css";
 import breatheStyles from "./breathe.css";
-import {
-  FRESH_END_MS,
-  advance,
-  catchUp,
-  leftMs,
-  naturalEnd,
-  pause,
-  readFocus,
-  reset,
-  start,
-  type Focus,
-  type NaturalEnd,
-} from "./focus";
 import focusStyles from "./focus.css";
 import { FocusView } from "./focus-view";
 import { Icon } from "./icons";
-import { QUOTES, QuoteView } from "./quote-view";
+import { QuoteView } from "./quote-view";
 import quoteStyles from "./quote.css";
 import { playTone } from "./sound";
-import { endedBlocks, readBlocks, recordBlocks } from "./week";
+import {
+  EMPTY,
+  fromOld,
+  left,
+  pack,
+  readPress,
+  readStart,
+  ring,
+  view,
+  type Kind,
+  type Press,
+  type Start,
+  type View,
+} from "./time";
 
 type Tab = "focus" | "breathe" | "quote";
+type Kept = { win: string; heard: number };
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "focus", label: "Focus" },
@@ -34,121 +35,113 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "quote", label: "Quote" },
 ];
 
-/** This page instance: the window last used for the timer chimes immediately; others wait briefly. */
-const PAGE = Math.random().toString(36).slice(2);
-/** Grace period for the owning page to chime first before a remounted or other open window steps in. */
-const FALLBACK_CHIME_MS = 2_000;
-
 const isTab = (value: unknown): value is Tab => TABS.some((tab) => tab.id === value);
+
+function readKept(value: unknown): Kept | null {
+  if (typeof value !== "object" || value === null) return null;
+  const v = value as Record<string, unknown>;
+  if (typeof v.win !== "string" || !v.win || typeof v.heard !== "number" || !Number.isFinite(v.heard)) return null;
+  return { win: v.win, heard: v.heard };
+}
+
+function makeWin(): string {
+  return Math.random().toString(36).slice(2, 10);
+}
 
 export default function Panel({ store, asks, rail }: PanelProps) {
   const [tab, setTab] = useState<Tab>("focus");
-  const [focus, setFocus] = useState<Focus | null>(null);
+  const [ready, setReady] = useState(false);
   const [breath, setBreath] = useState<number | "done" | null>(null);
   const [now, setNow] = useState(() => Date.now());
-  const [blocks, setBlocks] = useState<number[]>([]);
-  const latest = useRef<Focus | null>(null);
-  /** A command that arrived before the timer was read. */
-  const waiting = useRef<((f: Focus, time: number) => Focus) | null>(null);
+  const [, bump] = useState(0);
+
+  const identity = useRef<Kept>(readKept(rail?.kept) ?? { win: makeWin(), heard: 0 });
+  const startEntry = useRef<{ key: string; value: Start } | null>(null);
+  const startKeys = useRef<{ key: string; at: number }[]>([]);
+  const pressEntries = useRef<{ key: string; value: Press }[]>([]);
+  const pending = useRef<Map<string, Press>>(new Map());
+  const waiting = useRef<{ kind: Kind; by?: number } | null>(null);
+  const lastAt = useRef(0);
   const picked = useRef(false);
+  const migrating = useRef(false);
   const tabs = useRef<HTMLDivElement>(null);
-  const chimedEnds = useRef<Set<number>>(new Set());
-  const fallbackTimers = useRef<Map<number, ReturnType<typeof setTimeout>>>(new Map());
-  const refreshing = useRef(false);
-  const refreshQueued = useRef(false);
 
   useEffect(() => {
-    const timers = fallbackTimers.current;
-    return () => {
-      for (const timer of timers.values()) clearTimeout(timer);
-      timers.clear();
-    };
-  }, []);
+    if (!readKept(rail?.kept)) void rail?.keep(identity.current);
+  }, [rail]);
 
-  const apply = useCallback((next: Focus, time = Date.now()) => {
-    latest.current = next;
-    setNow(time);
-    setFocus(next);
-  }, []);
-
-  const save = useCallback(
-    (next: Focus, time = Date.now()) => {
-      apply(next, time);
-      void store.set("focus", next);
-    },
-    [store, apply],
-  );
-
-  const scheduleFallbackChime = useCallback(
-    (end: NaturalEnd) => {
-      if (chimedEnds.current.has(end.endedAt) || fallbackTimers.current.has(end.endedAt)) return;
-      const timer = setTimeout(() => {
-        fallbackTimers.current.delete(end.endedAt);
-        if (chimedEnds.current.has(end.endedAt)) return;
-        void store.get("focus").then((value) => {
-          const stored = readFocus(value);
-          if (stored.chimed === end.endedAt || chimedEnds.current.has(end.endedAt)) return;
-          if (Date.now() - end.endedAt >= FRESH_END_MS) return;
-          chimedEnds.current.add(end.endedAt);
-          playTone(end.phase === "focus" ? "focus" : "break");
-        });
-      }, FALLBACK_CHIME_MS);
-      fallbackTimers.current.set(end.endedAt, timer);
-    },
-    [store],
-  );
-
-  // Always starts from what the store holds, so a window that lags cannot undo a newer Pause or Reset.
-  // Serialized so two ticks near a boundary cannot race and overwrite a freshly recorded chime.
-  const refresh = useCallback(() => {
-    if (refreshing.current) {
-      refreshQueued.current = true;
-      return;
+  const currentPresses = useCallback((): Press[] => {
+    if (pending.current.size === 0) return pressEntries.current.map((e) => e.value);
+    const seen = new Set(pressEntries.current.map((e) => e.key));
+    const list = pressEntries.current.map((e) => e.value);
+    for (const [key, p] of pending.current) {
+      if (!seen.has(key)) list.push(p);
     }
-    refreshing.current = true;
-    const run = async () => {
-      try {
-        do {
-          refreshQueued.current = false;
-          const value = await store.get("focus");
-          const held = readFocus(value);
-          const time = Date.now();
-          const current = catchUp(held, time);
-          recordBlocks(store, endedBlocks(held, time));
-          const end = naturalEnd(latest.current, held, current, time);
-          if (end && !chimedEnds.current.has(end.endedAt)) {
-            if (end.owner === PAGE) {
-              chimedEnds.current.add(end.endedAt);
-              playTone(end.phase === "focus" ? "focus" : "break");
-              const marked = { ...current, chimed: end.endedAt };
-              apply(marked, time);
-              await store.set("focus", marked);
-              continue;
-            }
-            scheduleFallbackChime(end);
-          }
-          if (current.endsAt !== held.endsAt) {
-            apply(current, time);
-            await store.set("focus", current);
-          } else {
-            apply(current, time);
-          }
-        } while (refreshQueued.current);
-      } finally {
-        refreshing.current = false;
+    return list;
+  }, []);
+
+  const checkRing = useCallback(
+    (v: View, time: number) => {
+      const end = ring(v, identity.current.win, identity.current.heard, time);
+      if (!end) return;
+      identity.current = { win: identity.current.win, heard: end.at };
+      void rail?.keep(identity.current);
+      playTone(end.phase === "focus" ? "focus" : "break");
+    },
+    [rail],
+  );
+
+  const load = useCallback(async () => {
+    const [rawStarts, rawPresses] = await Promise.all([store.list("start/"), store.list("press/")]);
+    const starts = rawStarts
+      .map((entry) => ({ key: entry.key, value: readStart(entry.value) }))
+      .filter((entry): entry is { key: string; value: Start } => entry.value !== null)
+      .sort((a, b) => b.value.at - a.value.at);
+    const presses = rawPresses
+      .map((entry) => ({ key: entry.key, value: readPress(entry.value) }))
+      .filter((entry): entry is { key: string; value: Press } => entry.value !== null);
+
+    let chosen = starts[0] ?? null;
+    if (!chosen) {
+      const all = await store.list();
+      const focusEntry = all.find((entry) => entry.key === "focus");
+      const blocksEntry = all.find((entry) => entry.key === "blocks");
+      const first =
+        focusEntry || blocksEntry
+          ? fromOld(focusEntry?.value, focusEntry?.updatedAt ?? 0, blocksEntry?.value)
+          : EMPTY;
+      const key = `start/${first.at}`;
+      chosen = { key, value: first };
+      if (!migrating.current) {
+        migrating.current = true;
+        try {
+          await store.set(key, first);
+        } finally {
+          migrating.current = false;
+        }
       }
-    };
-    void run();
-  }, [store, apply, scheduleFallbackChime]);
+    }
+
+    startEntry.current = chosen;
+    startKeys.current = starts.length > 0 ? starts.map((e) => ({ key: e.key, at: e.value.at })) : [{ key: chosen.key, at: chosen.value.at }];
+    pressEntries.current = presses;
+    for (const e of presses) pending.current.delete(e.key);
+
+    const time = Date.now();
+    const v = view(chosen.value, currentPresses(), time);
+    checkRing(v, time);
+    setNow(time);
+    setReady(true);
+    bump((n) => n + 1);
+  }, [store, currentPresses, checkRing]);
 
   useEffect(() => {
-    const read = () => {
-      refresh();
-      void store.get("blocks").then((value) => setBlocks(readBlocks(value)));
-    };
-    read();
-    return store.subscribe(read);
-  }, [store, refresh]);
+    void load();
+    return store.subscribe((key) => {
+      if (key === "tab") return;
+      void load();
+    });
+  }, [store, load]);
 
   // The last tab is read once: another window's tab never moves this one.
   useEffect(() => {
@@ -157,26 +150,82 @@ export default function Panel({ store, asks, rail }: PanelProps) {
     });
   }, [store]);
 
-  const ticking = (focus !== null && focus.endsAt !== null) || typeof breath === "number";
+  const writePress = useCallback(
+    async (kind: Kind, by?: number) => {
+      const start = startEntry.current;
+      if (!start) {
+        waiting.current = { kind, by };
+        return;
+      }
+      const at = Math.max(Date.now(), lastAt.current + 1);
+      lastAt.current = at;
+      const p: Press =
+        by !== undefined ? { at, kind, win: identity.current.win, by } : { at, kind, win: identity.current.win };
+      const key = `press/${at}-${p.win}`;
+      pending.current.set(key, p);
+
+      const all = currentPresses();
+      const v = view(start.value, all, at);
+      checkRing(v, at);
+      setNow(at);
+      bump((n) => n + 1);
+
+      await store.set(key, p);
+
+      const latestStart = startEntry.current;
+      if (!latestStart) return;
+      const packed = pack(latestStart.value, currentPresses(), at);
+      if (packed.at <= latestStart.value.at) return;
+
+      const packedKey = `start/${packed.at}`;
+      await store.set(packedKey, packed);
+      const stalePresses = pressEntries.current.filter((e) => e.value.at < packed.at);
+      const staleStarts = startKeys.current.filter((e) => e.at < packed.at);
+      startEntry.current = { key: packedKey, value: packed };
+      startKeys.current = [...startKeys.current.filter((e) => e.at >= packed.at), { key: packedKey, at: packed.at }];
+      pressEntries.current = pressEntries.current.filter((e) => e.value.at >= packed.at);
+      for (const [pendingKey, item] of pending.current) {
+        if (item.at < packed.at) pending.current.delete(pendingKey);
+      }
+      for (const entry of stalePresses) await store.delete(entry.key);
+      for (const entry of staleStarts) await store.delete(entry.key);
+    },
+    [store, currentPresses, checkRing],
+  );
+
+  useEffect(() => {
+    const queued = waiting.current;
+    if (!ready || !queued) return;
+    waiting.current = null;
+    void writePress(queued.kind, queued.by);
+  }, [ready, writePress]);
+
+  const currentView = ready && startEntry.current ? view(startEntry.current.value, currentPresses(), now) : null;
+  const endsAt = currentView?.state.endsAt ?? null;
+  const ticking = endsAt !== null || typeof breath === "number";
+
   useEffect(() => {
     if (!ticking) return;
     const timer = setInterval(() => {
       const time = Date.now();
       setNow(time);
       setBreath((b) => (typeof b === "number" && !breathAt(time - b) ? "done" : b));
-      const held = latest.current;
-      if (held?.endsAt && held.endsAt <= time) refresh();
+      if (startEntry.current) checkRing(view(startEntry.current.value, currentPresses(), time), time);
     }, 250);
     return () => clearInterval(timer);
-  }, [ticking, refresh]);
+  }, [ticking, currentPresses, checkRing]);
 
   // Wake at the exact deadline and on return to the window even when repeating intervals are throttled.
-  const endsAt = focus?.endsAt ?? null;
   useEffect(() => {
     if (endsAt === null) return;
-    const wake = setTimeout(() => refresh(), Math.max(0, endsAt - Date.now()) + 25);
+    const refreshView = () => {
+      const time = Date.now();
+      if (startEntry.current) checkRing(view(startEntry.current.value, currentPresses(), time), time);
+      setNow(time);
+    };
+    const wake = setTimeout(refreshView, Math.max(0, endsAt - Date.now()) + 25);
     const onShow = () => {
-      if (!document.hidden) refresh();
+      if (!document.hidden) refreshView();
     };
     document.addEventListener("visibilitychange", onShow);
     window.addEventListener("focus", onShow);
@@ -185,7 +234,7 @@ export default function Panel({ store, asks, rail }: PanelProps) {
       document.removeEventListener("visibilitychange", onShow);
       window.removeEventListener("focus", onShow);
     };
-  }, [endsAt, refresh]);
+  }, [endsAt, currentPresses, checkRing]);
 
   const show = useCallback(
     (next: Tab) => {
@@ -196,42 +245,13 @@ export default function Panel({ store, asks, rail }: PanelProps) {
     [store],
   );
 
-  /** A change the captain made to the timer: this page now owns its tone, and manual skips do not chime. */
-  const act = useCallback(
-    (change: (f: Focus, time: number) => Focus) => {
-      const held = latest.current;
-      if (!held) {
-        waiting.current = change;
-        return;
-      }
-      const time = Date.now();
-      // A block that ran out just before this press still counts. Read from the store, before the save below:
-      // this window's copy may miss another window's Pause or Reset, and would count a block that never ran out.
-      void store.get("focus").then((value) => recordBlocks(store, endedBlocks(readFocus(value), time)));
-      const caught = catchUp(held, time);
-      const next = change(caught, time);
-      const chimed = caught.endsAt !== null && next.phase !== caught.phase ? caught.endsAt : next.chimed;
-      save({ ...next, by: PAGE, chimed }, time);
-    },
-    [store, save],
-  );
-
-  useEffect(() => {
-    const change = waiting.current;
-    if (!focus || !change) return;
-    waiting.current = null;
-    act(change);
-  }, [focus, act]);
-
-  /** Any click or key in the panel: the tone follows the captain to this window, also after a restart. */
+  /** Any click or key in the panel while running: the tone follows the captain to this window. */
   const claim = () => {
-    const held = latest.current;
-    if (!held || held.endsAt === null || held.by === PAGE) return;
-    void store.get("focus").then((value) => {
-      // A timer button pressed meanwhile has already claimed it.
-      const stored = readFocus(value);
-      if (latest.current?.by !== PAGE && stored.endsAt !== null && stored.endsAt > Date.now()) save({ ...stored, by: PAGE });
-    });
+    const start = startEntry.current;
+    if (!start) return;
+    const v = view(start.value, currentPresses(), Date.now());
+    if (v.state.endsAt === null || v.owner === identity.current.win) return;
+    void writePress("here");
   };
 
   const breathe = useCallback(() => {
@@ -240,14 +260,6 @@ export default function Panel({ store, asks, rail }: PanelProps) {
     setBreath(Date.now());
   }, [show]);
 
-  const turnQuote = (by: 1 | -1) => {
-    const held = latest.current;
-    if (!held) return;
-    // The stored number never goes below 0, so Back from the first quote goes to the last.
-    const quote = held.quote + by;
-    save({ ...held, quote: quote < 0 ? QUOTES - 1 : quote });
-  };
-
   useEffect(
     () =>
       asks.subscribe((ask) => {
@@ -255,14 +267,10 @@ export default function Panel({ store, asks, rail }: PanelProps) {
         if (ask === "breathe") breathe();
         if (ask === "start-focus") {
           show("focus");
-          // On a break, this ends the break and starts the next focus block.
-          act((f, time) => {
-            const block = f.phase === "focus" ? f : advance(f, time);
-            return block.endsAt === null ? start(block, time) : block;
-          });
+          void writePress("focus-now");
         }
       }),
-    [asks, show, breathe, act],
+    [asks, show, breathe, writePress],
   );
 
   useEffect(() => asks.onFocus(() => focusWithRing(tabs.current?.querySelector<HTMLElement>("[aria-pressed='true']") ?? null)), [asks]);
@@ -271,14 +279,21 @@ export default function Panel({ store, asks, rail }: PanelProps) {
   const breathing = typeof breath === "number" ? breathAt(now - breath) : null;
   let summary = "";
   if (breathing) summary = `Breathing · ${Math.max(1, breathing.step.round)} of ${ROUNDS}`;
-  else if (focus && (focus.endsAt !== null || focus.pausedLeftMs !== null)) {
-    const name = focus.phase === "focus" ? "Focus" : "Break";
-    const minutes = Math.max(1, Math.ceil(leftMs(focus, now) / 60_000));
-    summary = `${name} · ${minutes} min${focus.endsAt === null ? " · paused" : ""}`;
+  else if (currentView && (currentView.state.endsAt !== null || currentView.state.leftMs !== null)) {
+    const name = currentView.state.phase === "focus" ? "Focus" : "Break";
+    const minutes = Math.max(1, Math.ceil(left(currentView.state, now) / 60_000));
+    summary = `${name} · ${minutes} min${currentView.state.endsAt === null ? " · paused" : ""}`;
   }
   useEffect(() => {
     rail?.summarize(summary ? [{ text: summary }] : null);
   }, [rail, summary]);
+
+  const onToggle = () => {
+    const start = startEntry.current;
+    if (!start) return;
+    const v = view(start.value, currentPresses(), Date.now());
+    void writePress(v.state.endsAt === null ? "start" : "pause");
+  };
 
   return (
     <div className="calm" onPointerDown={claim} onKeyDown={claim}>
@@ -291,21 +306,23 @@ export default function Panel({ store, asks, rail }: PanelProps) {
           </button>
         ))}
       </div>
-      {tab === "focus" && focus ? (
+      {tab === "focus" && currentView ? (
         <FocusView
-          focus={focus}
+          focus={currentView.state}
           now={now}
-          blocks={blocks}
-          onToggle={() => act((f, time) => (f.endsAt === null ? start(f, time) : pause(f, time)))}
-          onSkip={() => act((f, time) => advance(f, time))}
-          onReset={() => act((f) => reset(f))}
+          blocks={currentView.ends}
+          onToggle={onToggle}
+          onSkip={() => void writePress("skip")}
+          onReset={() => void writePress("reset")}
           onBreathe={breathe}
         />
       ) : null}
       {tab === "breathe" ? (
         <BreatheView startedAt={breath} now={now} onToggle={() => (typeof breath === "number" ? setBreath(null) : breathe())} />
       ) : null}
-      {tab === "quote" && focus ? <QuoteView index={focus.quote} onBack={() => turnQuote(-1)} onNext={() => turnQuote(1)} /> : null}
+      {tab === "quote" && currentView ? (
+        <QuoteView index={currentView.state.quote} onBack={() => void writePress("quote", -1)} onNext={() => void writePress("quote", 1)} />
+      ) : null}
     </div>
   );
 }

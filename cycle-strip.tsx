@@ -1,4 +1,4 @@
-import { BLOCKS, LENGTH_MS, type Focus, type Phase } from "./focus";
+import { BLOCKS, LENGTH_MS, type Phase, type State } from "./time";
 
 const WIDTH = 268;
 const GAP = 3;
@@ -16,7 +16,7 @@ const TOTAL_MS = SEGMENTS.reduce((sum, s) => sum + LENGTH_MS[s.phase], 0);
 const PER_MS = (WIDTH - GAP * (SEGMENTS.length - 1)) / TOTAL_MS;
 
 /** The whole cycle to scale: four blocks, three short breaks and the long one. */
-export function CycleStrip({ focus, left }: { focus: Focus; left: number }) {
+export function CycleStrip({ focus, left }: { focus: State; left: number }) {
   const onBreak = focus.phase !== "focus";
   const elapsed = 1 - Math.max(0, Math.min(1, left / LENGTH_MS[focus.phase]));
   let x = 0;

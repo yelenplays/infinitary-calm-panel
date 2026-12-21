@@ -9,7 +9,7 @@ It holds three quiet things for a working day: a Pomodoro focus timer, a guided 
 </picture>
 
 ```text
-Add the panel from https://github.com/yelenplays/infinitary-calm-panel#v1.2.0
+Add the panel from https://github.com/yelenplays/infinitary-calm-panel#v1.3.0
 ```
 
 ## Contents
@@ -37,14 +37,14 @@ Add the panel from https://github.com/yelenplays/infinitary-calm-panel#v1.2.0
 | **Quote** | Forty short quotes from writers, philosophers and leaders, each with its author and the work it comes from. |
 
 Calm asks for no access to anything of yours and sends nothing anywhere.
-It keeps a few small things in its own storage: the timer, which quote is current, the tab you used last and when you finished focus blocks in the last 14 days.
+It keeps a few small things in its own storage: each button press from the last 14 days (with a random window name), a start point that rolls older presses up, and the tab you used last.
 
 ## Add it to Infinitary
 
 1. Tell Infinitary, in the message box:
 
    ```text
-   Add the panel from https://github.com/yelenplays/infinitary-calm-panel#v1.2.0
+   Add the panel from https://github.com/yelenplays/infinitary-calm-panel#v1.3.0
    ```
 
 2. Infinitary fetches the files, checks them and shows a card titled **Add the Calm panel by yelenplays?**
@@ -53,7 +53,7 @@ It keeps a few small things in its own storage: the timer, which quote is curren
    **Don't add** turns it down and deletes what was fetched.
 
 Calm lands at the top of the right rail.
-Keep the `#v1.2.0` at the end of the address: it names the release Infinitary installs.
+Keep the `#v1.3.0` at the end of the address: it names the release Infinitary installs.
 
 To take Calm away again, see [Remove a panel](https://docs.getinfinitary.com/panels/#remove-a-panel) in Infinitary's documentation.
 
@@ -83,8 +83,9 @@ When a focus block ends, its break starts by itself.
 When a break ends, the next block waits for you to press **Start**.
 
 A bell rings at each end: two rising notes when a focus block ends, one softer note when a break ends.
-It rings in the Infinitary window where you last used Calm.
-If that window is gone, for example because it reloaded, another open Calm rings it two seconds later instead, so the end is not missed and two windows do not ring together.
+It rings once in the Infinitary window where you last pressed a button or clicked in Calm while the timer was running.
+Each window remembers its own name and last rung end when its panel page is recreated, so the same end never rings twice in that window.
+If Calm in that window is folded and idle (the app lets a folded panel page go after 15 seconds), or if that window was closed or fully reloaded, no other window rings instead.
 An end Calm notices more than three minutes late, such as one that passed while Infinitary was closed, does not ring.
 
 The timer keeps going while the panel is folded and while Infinitary is closed.
@@ -178,13 +179,13 @@ To change them, see [Change it](#change-it).
 
 | Value | Now | Where in the code |
 | --- | --- | --- |
-| Focus block | 25 minutes | `LENGTH_MS.focus` in `focus.ts` |
-| Short break | 5 minutes | `LENGTH_MS.short` in `focus.ts` |
-| Long break | 20 minutes | `LENGTH_MS.long` in `focus.ts` |
-| Blocks before the long break | 4 | `BLOCKS` in `focus.ts` |
+| Focus block | 25 minutes | `LENGTH_MS.focus` in `time.ts` |
+| Short break | 5 minutes | `LENGTH_MS.short` in `time.ts` |
+| Long break | 20 minutes | `LENGTH_MS.long` in `time.ts` |
+| Blocks before the long break | 4 | `BLOCKS` in `time.ts` |
 | Breathing rounds | 4 | `ROUNDS` in `breath.ts` |
 | Breath steps | in 4, hold 7, out 8 seconds | `STEPS` in `breath.ts` |
-| How long finished blocks are kept | 14 days | `KEEP_MS` in `week.ts` |
+| How long finished blocks are kept | 14 days | `KEEP_MS` in `time.ts` |
 | Bell | Focus end: C5 then G5 (523 and 784 Hz), fading over 2 seconds. Break end: one softer E5 (659 Hz) | `FOCUS_CHIME` and `BREAK_CHIME` in `sound.ts` |
 
 See also [Panels](https://docs.getinfinitary.com/panels/) and [Settings](https://docs.getinfinitary.com/settings/) in Infinitary's documentation.
@@ -209,12 +210,13 @@ It uses Infinitary's own buttons and color tokens.
 | File | What it holds |
 | --- | --- |
 | `manifest.json` | The panel's title, its place on the rail and its three commands. |
-| `panel.tsx` | The tabs, and how the timer, breath and quotes work together. |
-| `focus.ts` | The timer as plain data: lengths, blocks, start, pause, skip and catching up. |
+| `panel.tsx` | The tabs, window identity, button-press storage and how the timer, breath and quotes work together. |
+| `time.ts` | The timer core as a pure function of button presses: `view`, `ring`, `fromOld` and `pack`. |
 | `focus-view.tsx` | The Focus tab: the buttons, the break quote and the parts below. |
 | `time-disk.tsx` | The time left as a band with minute ticks. |
 | `cycle-strip.tsx` | The whole cycle to scale. |
-| `week.ts` | Which focus blocks ran to their end, and the count for each day. |
+| `week.ts` | Day counts for the week's finished focus blocks. |
+| `test/` | Seeded property tests for `time.ts` (run with `node --test`). |
 | `week-strip.tsx` | The week's squares. |
 | `breath.ts` | The 4-7-8 steps, their seconds and their words. |
 | `breathe-view.tsx` | The Breathe tab: the bloom, the wave and the rounds. |
@@ -228,7 +230,7 @@ It uses Infinitary's own buttons and color tokens.
 
 1. Fork this repository and clone your fork.
 2. Make your changes. Some common ones:
-   - **Longer blocks.** Set `focus: 50 * 60_000` in `LENGTH_MS` in `focus.ts` for 50 minutes.
+   - **Longer blocks.** Set `focus: 50 * 60_000` in `LENGTH_MS` in `time.ts` for 50 minutes.
    - **More quotes.** Add a row to `LIST` in `quotes.ts` as `["Text.", "Author", "Source, year"]`.
    - **Fewer or more breaths.** Change `ROUNDS` in `breath.ts`.
    - **Another bell.** Change the notes in `FOCUS_CHIME` and `BREAK_CHIME` in `sound.ts`.
@@ -239,7 +241,7 @@ It uses Infinitary's own buttons and color tokens.
    ```json
    "api": 2,
    "name": "your-github-name",
-   "version": "1.2.0",
+   "version": "1.3.0",
    ```
 
 4. Try it before you publish it, by telling Infinitary to add the panel from your folder:
@@ -252,14 +254,14 @@ It uses Infinitary's own buttons and color tokens.
 
    ```sh
    git commit -am "feat: 50 minute focus blocks"
-   git tag v1.2.0
-   git push origin main v1.2.0
+   git tag v1.3.0
+   git push origin main v1.3.0
    ```
 
 6. Tell Infinitary:
 
    ```text
-   Add the panel from https://github.com/your-github-name/infinitary-calm-panel#v1.2.0
+   Add the panel from https://github.com/your-github-name/infinitary-calm-panel#v1.3.0
    ```
 
 A panel added from an address may not ship server code, so keep Calm without a `server.ts`, or Infinitary refuses to add it.

@@ -1,8 +1,9 @@
 import { Button, IconButton } from "@infinitary/ui";
 import { CycleStrip } from "./cycle-strip";
-import { LENGTH_MS, leftMs, type Focus } from "./focus";
 import { Icon } from "./icons";
 import { quoteAt } from "./quotes";
+import { QUOTES } from "./quote-view";
+import { LENGTH_MS, left as leftMs, type State } from "./time";
 import { TimeDisk } from "./time-disk";
 import { WeekStrip } from "./week-strip";
 
@@ -10,7 +11,7 @@ const NAMES = { focus: "Focus", short: "Short break", long: "Long break" } as co
 const endTime = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" });
 
 export function FocusView(props: {
-  focus: Focus;
+  focus: State;
   now: number;
   blocks: number[];
   onToggle: () => void;
@@ -22,10 +23,10 @@ export function FocusView(props: {
   // Whole seconds, so the disk moves exactly when the digits do.
   const left = Math.ceil(leftMs(focus, now) / 1000) * 1000;
   const onBreak = focus.phase !== "focus";
-  const quote = quoteAt(focus.quote);
+  const quote = quoteAt(((focus.quote % QUOTES) + QUOTES) % QUOTES);
   const { endsAt } = focus;
   const running = endsAt !== null;
-  const paused = focus.pausedLeftMs !== null;
+  const paused = focus.leftMs !== null;
   return (
     <div className="calm-view">
       <div className="calm-hero">

@@ -1,4 +1,4 @@
-import { LENGTH_MS, clock, type Phase } from "./focus";
+import { LENGTH_MS, clock, type Phase } from "./time";
 
 /** A clockwise countdown with the same minute ticks at any phase length. */
 export function TimeDisk({ phase, left }: { phase: Phase; left: number }) {
