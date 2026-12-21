@@ -21,10 +21,12 @@ export function QuoteView({ index, onBack, onNext }: { index: number; onBack: ()
   const size = quote.text.length <= 60 ? "short" : quote.text.length <= 100 ? "medium" : "long";
   return (
     <div className="calm-view calm-quote-view">
-      <svg className="calm-quote-mark" viewBox="0 0 30 24" aria-hidden="true">
-        <path d="M0 24V15.6C0 7.6 3.6 2.4 11.2 0l1.6 3.6C8.6 5.2 6.8 8 6.6 12H12v12Zm17 0V15.6C17 7.6 20.6 2.4 28.2 0l1.6 3.6C25.6 5.2 23.8 8 23.6 12H29v12Z" fill="currentColor" />
-      </svg>
-      <p className={`calm-quote ${size}`}>{quote.text}</p>
+      <p className={`calm-quote ${size}`}>
+        <svg className="calm-quote-mark" viewBox="0 0 30 24" aria-hidden="true">
+          <path d="M0 24V15.6C0 7.6 3.6 2.4 11.2 0l1.6 3.6C8.6 5.2 6.8 8 6.6 12H12v12Zm17 0V15.6C17 7.6 20.6 2.4 28.2 0l1.6 3.6C25.6 5.2 23.8 8 23.6 12H29v12Z" fill="currentColor" />
+        </svg>
+        {quote.text}
+      </p>
       <div className="calm-who">
         <span className="calm-initials" aria-hidden="true">
           {initials(quote.author)}

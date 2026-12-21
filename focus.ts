@@ -13,8 +13,19 @@ export type Focus = {
   pausedLeftMs: number | null;
   /** Which quote is current. It moves on at each break and on Next. */
   quote: number;
-  /** The panel page the captain last used for the timer: only that one plays the tone. */
+  /** The panel page the captain last used for the timer: it chimes first; other pages wait. */
   by: string;
+  /** End timestamp already chimed by the owning page, or skipped manually. */
+  chimed: number;
+};
+
+export type EndedPhase = {
+  phase: Phase;
+  endedAt: number;
+};
+
+export type NaturalEnd = EndedPhase & {
+  owner: string;
 };
 
 export const BLOCKS = 4;
@@ -25,7 +36,12 @@ export const LENGTH_MS: Record<Phase, number> = {
   long: 20 * 60_000,
 };
 
-export const FRESH: Focus = { phase: "focus", block: 1, endsAt: null, pausedLeftMs: null, quote: 0, by: "" };
+/** A tone for an end noticed later than this is old news, such as after a restart. */
+export const FRESH_END_MS = 180_000;
+/** Another computer's clock may catch up slightly ahead of this one. */
+export const SKEW_MS = 15_000;
+
+export const FRESH: Focus = { phase: "focus", block: 1, endsAt: null, pausedLeftMs: null, quote: 0, by: "", chimed: 0 };
 
 export function leftMs(f: Focus, now: number): number {
   if (f.endsAt !== null) return Math.max(0, f.endsAt - now);
@@ -61,6 +77,42 @@ export function catchUp(f: Focus, now: number): Focus {
   return state;
 }
 
+/** The last phase that ran to its natural end by `now`, if any. */
+export function lastEndedPhase(f: Focus, now: number): EndedPhase | null {
+  let state = f;
+  let last: EndedPhase | null = null;
+  while (state.endsAt !== null && state.endsAt <= now) {
+    last = { phase: state.phase, endedAt: state.endsAt };
+    state = advance(state, state.endsAt);
+  }
+  return last;
+}
+
+/**
+ * Detects a fresh natural phase end, whether this window caught it up (`held -> current`)
+ * or another window caught it up first (`before -> current`).
+ */
+export function naturalEnd(before: Focus | null, held: Focus, current: Focus, now: number): NaturalEnd | null {
+  const caught = lastEndedPhase(held, now);
+  if (caught) {
+    if (now - caught.endedAt < FRESH_END_MS && held.chimed !== caught.endedAt && current.chimed !== caught.endedAt) {
+      return { phase: caught.phase, endedAt: caught.endedAt, owner: held.by };
+    }
+    return null;
+  }
+  if (
+    before &&
+    before.endsAt !== null &&
+    current.phase !== before.phase &&
+    current.chimed !== before.endsAt &&
+    before.endsAt - now < SKEW_MS &&
+    now - before.endsAt < FRESH_END_MS
+  ) {
+    return { phase: before.phase, endedAt: before.endsAt, owner: before.by };
+  }
+  return null;
+}
+
 /** What the store held, or a fresh timer when it holds nothing usable. */
 export function readFocus(value: unknown): Focus {
   if (typeof value !== "object" || value === null) return FRESH;
@@ -73,6 +125,7 @@ export function readFocus(value: unknown): Focus {
     pausedLeftMs: time(v.pausedLeftMs),
     quote: typeof v.quote === "number" && v.quote >= 0 ? Math.floor(v.quote) : 0,
     by: typeof v.by === "string" ? v.by : "",
+    chimed: typeof v.chimed === "number" && Number.isFinite(v.chimed) && v.chimed >= 0 ? v.chimed : 0,
   };
 }
 
