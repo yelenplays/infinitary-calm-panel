@@ -1,6 +1,6 @@
 import { Empty, MicroLabel } from "@infinitary/ui";
 import { useEffect, useState } from "react";
-import { LENGTH_MS } from "./focus";
+import { LENGTH_MS } from "./time";
 import { weekCounts } from "./week";
 
 const WIDTH = 268;

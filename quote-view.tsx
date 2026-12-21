@@ -17,7 +17,8 @@ function initials(name: string): string {
 }
 
 export function QuoteView({ index, onBack, onNext }: { index: number; onBack: () => void; onNext: () => void }) {
-  const quote = quoteAt(index);
+  const wrapped = ((index % QUOTES) + QUOTES) % QUOTES;
+  const quote = quoteAt(wrapped);
   const size = quote.text.length <= 60 ? "short" : quote.text.length <= 100 ? "medium" : "long";
   return (
     <div className="calm-view calm-quote-view">
@@ -37,7 +38,7 @@ export function QuoteView({ index, onBack, onNext }: { index: number; onBack: ()
         </span>
       </div>
       <div className="calm-quote-foot">
-        <span className="calm-count">{`${(index % QUOTES) + 1} of ${QUOTES}`}</span>
+        <span className="calm-count">{`${wrapped + 1} of ${QUOTES}`}</span>
         <span className="calm-quote-buttons">
           <IconButton label="Back" onClick={onBack} style={{ border: "1px solid var(--line-2)" }}>
             <Icon name="back" />
