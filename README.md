@@ -84,7 +84,8 @@ When a break ends, the next block waits for you to press **Start**.
 
 A bell rings at each end: two rising notes when a focus block ends, one softer note when a break ends.
 It rings once in the Infinitary window where you last pressed a button or clicked in Calm while the timer was running.
-Each window remembers its own name and last rung end across reloads, so a reload never rings the same end twice.
+Each window remembers its own name and last rung end when its panel page is recreated, so the same end never rings twice in that window.
+If Calm in that window is folded and idle (the app lets a folded panel page go after 15 seconds), or if that window was closed or fully reloaded, no other window rings instead.
 An end Calm notices more than three minutes late, such as one that passed while Infinitary was closed, does not ring.
 
 The timer keeps going while the panel is folded and while Infinitary is closed.
