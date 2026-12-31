@@ -34,7 +34,7 @@ function rng(seed: number) {
   };
 }
 const T0 = Date.UTC(2026, 11, 7, 8, 0, 0);
-const KINDS: Kind[] = ["start", "start", "start", "pause", "skip", "reset", "focus-now", "quote", "here"];
+const KINDS: Kind[] = ["start", "start", "start", "pause", "skip", "reset", "focus-now", "here"];
 
 function presses(r: () => number, n: number, span = 40 * 60): Press[] {
   const out: Press[] = [];
@@ -42,7 +42,7 @@ function presses(r: () => number, n: number, span = 40 * 60): Press[] {
   for (let i = 0; i < n; i++) {
     t += Math.floor(r() * span) * 1000;
     const kind = KINDS[Math.floor(r() * KINDS.length)]!;
-    out.push({ at: t, kind, win: r() < 0.5 ? "A" : "B", ...(kind === "quote" ? { by: r() < 0.5 ? -1 : 1 } : {}) });
+    out.push({ at: t, kind, win: r() < 0.5 ? "A" : "B" });
   }
   return out;
 }
@@ -61,12 +61,12 @@ function prop(name: string, check: (r: () => number, seed: number) => void) {
 
 /** A second-by-second countdown, written apart from time.ts, as the meaning of a press list. */
 function model(list: Press[], now: number) {
-  let phase: State["phase"] = "focus", block = 1, running = false, leftS = LENGTH_MS.focus / 1000, quote = 0;
+  let phase: State["phase"] = "focus", block = 1, running = false, leftS = LENGTH_MS.focus / 1000;
   const ends: number[] = [];
   const sorted = [...list].sort((a, b) => a.at - b.at || (a.win < b.win ? -1 : a.win > b.win ? 1 : 0) || (a.kind < b.kind ? -1 : 1));
   let i = 0;
   const toNext = () => {
-    if (phase === "focus") { phase = block >= 4 ? "long" : "short"; running = true; quote++; }
+    if (phase === "focus") { phase = block >= 4 ? "long" : "short"; running = true; }
     else { block = phase === "long" ? 1 : block + 1; phase = "focus"; running = false; }
     leftS = LENGTH_MS[phase] / 1000;
   };
@@ -79,11 +79,10 @@ function model(list: Press[], now: number) {
       if (p.kind === "skip") toNext();
       if (p.kind === "reset") { phase = "focus"; block = 1; running = false; leftS = LENGTH_MS.focus / 1000; }
       if (p.kind === "focus-now") { if (phase !== "focus") toNext(); running = true; }
-      if (p.kind === "quote") quote += p.by ?? 1;
     }
     if (t < now && running) leftS--;
   }
-  return { phase, block, running, leftS, quote, ends };
+  return { phase, block, running, leftS, ends };
 }
 
 prop("the fold means what a plain countdown means", (r) => {
@@ -92,7 +91,7 @@ prop("the fold means what a plain countdown means", (r) => {
   const v = view(EMPTY, list, now);
   const m = model(list, now);
   assert.deepEqual(
-    { phase: v.state.phase, block: v.state.block, running: v.state.endsAt !== null, leftS: left(v.state, now) / 1000, quote: v.state.quote, ends: v.ends },
+    { phase: v.state.phase, block: v.state.block, running: v.state.endsAt !== null, leftS: left(v.state, now) / 1000, ends: v.ends },
     m,
   );
 });
@@ -110,7 +109,7 @@ prop("a paused or reset block never becomes a week square", (r) => {
   const now = list.at(-1)!.at + 3 * 3600_000;
   const { ends } = view(EMPTY, list, now);
   for (const end of ends) {
-    const before = list.filter((p) => p.at < end && p.kind !== "quote" && p.kind !== "here").sort((a, b) => b.at - a.at)[0];
+    const before = list.filter((p) => p.at < end && p.kind !== "here").sort((a, b) => b.at - a.at)[0];
     const s = view(EMPTY, list.filter((p) => p.at < end), end - 1);
     assert.equal(s.state.phase, "focus", `square at ${end} was not a focus block`);
     assert.ok(s.state.endsAt === end, `square at ${end} was not running to its end`);
@@ -175,7 +174,7 @@ prop("moving the old focus and blocks keys loses no square", (r) => {
   const list = presses(r, 1 + Math.floor(r() * 10));
   const now = list.at(-1)!.at + Math.floor(r() * 7200) * 1000;
   const old = view(EMPTY, list, now);
-  const focus = { ...old.state, pausedLeftMs: old.state.leftMs, by: "page", chimed: 0 };
+  const focus = { ...old.state, pausedLeftMs: old.state.leftMs, quote: 15, by: "page", chimed: 0 };
   const blocks = old.ends;
   const later = now + Math.floor(r() * 7200) * 1000;
   const moved = view(fromOld(focus, now, blocks), [], later);
@@ -184,13 +183,35 @@ prop("moving the old focus and blocks keys loses no square", (r) => {
   assert.equal(moved.state.phase, legacy.phase);
   assert.equal(moved.state.block, legacy.block);
   assert.equal(moved.state.endsAt, legacy.endsAt);
-  assert.equal(moved.state.quote, legacy.quote);
+  assert.equal(moved.state.leftMs, legacy.pausedLeftMs);
   const newEnds = endedBlocks(readFocus(focus), later);
   for (const e of newEnds.filter((e) => e > later - KEEP_MS)) assert.ok(moved.ends.includes(e));
 });
 
+// Asked for with the end of the quotes: what 1.3.0 stored must survive the update, and 1.3.0 stored
+// its Back and Next on the quotes among the presses and a quote number in each start.
+prop("what 1.3.0 stored keeps every press, every square and the window that rings", (r) => {
+  const list = presses(r, 1 + Math.floor(r() * 12));
+  const squares = Array.from({ length: Math.floor(r() * 8) }, () => T0 - 1000 * (1 + Math.floor(r() * 9 * 86400)));
+  const storedStart = { at: T0, state: { phase: "focus", block: 1, endsAt: null, leftMs: null, quote: Math.floor(r() * 90) - 5 }, ends: squares, owner: "A" };
+  const stored: { at: number; kind: string; win: string; by?: number }[] = list.map((p) =>
+    r() < 0.3 ? { ...p, kind: "quote", by: r() < 0.5 ? -1 : 1 } : p,
+  );
+  const now = list.at(-1)!.at + Math.floor(r() * 3600) * 1000;
+  const start = readStart(storedStart);
+  const read = stored.map(readPress);
+  assert.ok(start && read.every((p) => p !== null), "an entry was thrown away");
+  const v = view(start, read, now);
+  const m = model(stored.filter((p) => p.kind !== "quote") as Press[], now);
+  assert.deepEqual(
+    { phase: v.state.phase, block: v.state.block, running: v.state.endsAt !== null, leftS: left(v.state, now) / 1000, ends: v.ends },
+    { ...m, ends: [...new Set([...squares, ...m.ends])].sort((a, b) => a - b) },
+  );
+  assert.equal(v.owner, [...stored].sort((a, b) => a.at - b.at || (a.win < b.win ? -1 : 1)).at(-1)!.win);
+});
+
 test("a fresh timer is block 1, waiting", () => {
-  assert.deepEqual(view(EMPTY, [], T0).state, { phase: "focus", block: 1, endsAt: null, leftMs: null, quote: 0 });
+  assert.deepEqual(view(EMPTY, [], T0).state, { phase: "focus", block: 1, endsAt: null, leftMs: null });
   assert.equal(FRESH_MS, 180_000);
 });
 
@@ -212,12 +233,6 @@ test("readStart and readPress accept valid entries and reject malformed ones", (
   assert.equal(readPress(null), null);
   assert.equal(readPress({ at: 100, kind: "bogus", win: "win1" }), null);
   assert.equal(readPress({ at: 100, kind: "here", win: "" }), null);
-  assert.deepEqual(readPress({ at: 100, kind: "quote", win: "win1", by: -1 }), {
-    at: 100,
-    kind: "quote",
-    win: "win1",
-    by: -1,
-  });
   assert.deepEqual(readPress({ at: 100, kind: "here", win: "win1" }), {
     at: 100,
     kind: "here",

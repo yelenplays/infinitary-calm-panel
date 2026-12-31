@@ -8,8 +8,6 @@ import breatheStyles from "./breathe.css";
 import focusStyles from "./focus.css";
 import { FocusView } from "./focus-view";
 import { Icon } from "./icons";
-import { QuoteView } from "./quote-view";
-import quoteStyles from "./quote.css";
 import { playTone } from "./sound";
 import {
   EMPTY,
@@ -26,13 +24,12 @@ import {
   type View,
 } from "./time";
 
-type Tab = "focus" | "breathe" | "quote";
+type Tab = "focus" | "breathe";
 type Kept = { win: string; heard: number };
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "focus", label: "Focus" },
   { id: "breathe", label: "Breathe" },
-  { id: "quote", label: "Quote" },
 ];
 
 const isTab = (value: unknown): value is Tab => TABS.some((tab) => tab.id === value);
@@ -60,7 +57,7 @@ export default function Panel({ store, asks, rail }: PanelProps) {
   const startKeys = useRef<{ key: string; at: number }[]>([]);
   const pressEntries = useRef<{ key: string; value: Press }[]>([]);
   const pending = useRef<Map<string, Press>>(new Map());
-  const waiting = useRef<{ kind: Kind; by?: number } | null>(null);
+  const waiting = useRef<Kind | null>(null);
   const lastAt = useRef(0);
   const picked = useRef(false);
   const migrating = useRef(false);
@@ -151,16 +148,15 @@ export default function Panel({ store, asks, rail }: PanelProps) {
   }, [store]);
 
   const writePress = useCallback(
-    async (kind: Kind, by?: number) => {
+    async (kind: Kind) => {
       const start = startEntry.current;
       if (!start) {
-        waiting.current = { kind, by };
+        waiting.current = kind;
         return;
       }
       const at = Math.max(Date.now(), lastAt.current + 1);
       lastAt.current = at;
-      const p: Press =
-        by !== undefined ? { at, kind, win: identity.current.win, by } : { at, kind, win: identity.current.win };
+      const p: Press = { at, kind, win: identity.current.win };
       const key = `press/${at}-${p.win}`;
       pending.current.set(key, p);
 
@@ -197,7 +193,7 @@ export default function Panel({ store, asks, rail }: PanelProps) {
     const queued = waiting.current;
     if (!ready || !queued) return;
     waiting.current = null;
-    void writePress(queued.kind, queued.by);
+    void writePress(queued);
   }, [ready, writePress]);
 
   const currentView = ready && startEntry.current ? view(startEntry.current.value, currentPresses(), now) : null;
@@ -263,7 +259,6 @@ export default function Panel({ store, asks, rail }: PanelProps) {
   useEffect(
     () =>
       asks.subscribe((ask) => {
-        if (ask === "quote") show("quote");
         if (ask === "breathe") breathe();
         if (ask === "start-focus") {
           show("focus");
@@ -297,7 +292,7 @@ export default function Panel({ store, asks, rail }: PanelProps) {
 
   return (
     <div className="calm" onPointerDown={claim} onKeyDown={claim}>
-      <style>{styles + focusStyles + breatheStyles + quoteStyles}</style>
+      <style>{styles + focusStyles + breatheStyles}</style>
       <div className="calm-tabs" role="group" aria-label="Calm views" ref={tabs}>
         {TABS.map(({ id, label }) => (
           <button key={id} type="button" className="calm-tab" aria-pressed={tab === id} onClick={() => show(id)}>
@@ -319,9 +314,6 @@ export default function Panel({ store, asks, rail }: PanelProps) {
       ) : null}
       {tab === "breathe" ? (
         <BreatheView startedAt={breath} now={now} onToggle={() => (typeof breath === "number" ? setBreath(null) : breathe())} />
-      ) : null}
-      {tab === "quote" && currentView ? (
-        <QuoteView index={currentView.state.quote} onBack={() => void writePress("quote", -1)} onNext={() => void writePress("quote", 1)} />
       ) : null}
     </div>
   );
