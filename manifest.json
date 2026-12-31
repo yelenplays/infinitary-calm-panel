@@ -1,7 +1,7 @@
 {
   "api": 2,
   "name": "yelenplays",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "title": "Calm",
   "placement": {
     "x": "right",
@@ -26,14 +26,6 @@
       "words": [
         "breathing",
         "calm"
-      ]
-    },
-    {
-      "id": "quote",
-      "label": "Show a quote",
-      "asks": "quote",
-      "words": [
-        "motivation"
       ]
     }
   ]

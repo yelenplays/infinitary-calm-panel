@@ -2,9 +2,9 @@
 // Nothing here imports or writes; every window calls view() and gets the same answer.
 
 export type Phase = "focus" | "short" | "long";
-export type Kind = "start" | "pause" | "skip" | "reset" | "focus-now" | "quote" | "here";
-export type Press = { at: number; kind: Kind; win: string; by?: number };
-export type State = { phase: Phase; block: number; endsAt: number | null; leftMs: number | null; quote: number };
+export type Kind = "start" | "pause" | "skip" | "reset" | "focus-now" | "here";
+export type Press = { at: number; kind: Kind; win: string };
+export type State = { phase: Phase; block: number; endsAt: number | null; leftMs: number | null };
 /** Where the fold starts: the migrated old timer, or a packed day. */
 export type Start = { at: number; state: State; ends: number[]; owner: string };
 export type End = { phase: Phase; at: number; owner: string };
@@ -16,9 +16,9 @@ export const KEEP_MS = 14 * 24 * 60 * 60_000;
 /** An end this window noticed later than this does not ring, such as after sleep. */
 export const FRESH_MS = 180_000;
 const DAY = 24 * 60 * 60_000;
-const KINDS = new Set<string>(["start", "pause", "skip", "reset", "focus-now", "quote", "here"]);
+const KINDS = new Set<string>(["start", "pause", "skip", "reset", "focus-now", "here"]);
 
-export const FIRST: State = { phase: "focus", block: 1, endsAt: null, leftMs: null, quote: 0 };
+export const FIRST: State = { phase: "focus", block: 1, endsAt: null, leftMs: null };
 export const EMPTY: Start = { at: 0, state: FIRST, ends: [], owner: "" };
 
 export const left = (s: State, now: number): number =>
@@ -33,7 +33,7 @@ export function clock(ms: number): string {
 function next(s: State, at: number): State {
   if (s.phase === "focus") {
     const phase: Phase = s.block >= BLOCKS ? "long" : "short";
-    return { ...s, phase, endsAt: at + LENGTH_MS[phase], leftMs: null, quote: s.quote + 1 };
+    return { ...s, phase, endsAt: at + LENGTH_MS[phase], leftMs: null };
   }
   return { ...s, phase: "focus", block: s.phase === "long" ? 1 : s.block + 1, endsAt: null, leftMs: null };
 }
@@ -44,9 +44,8 @@ function press(s: State, p: Press): State {
     case "start": return run(s);
     case "pause": return s.endsAt === null ? s : { ...s, endsAt: null, leftMs: left(s, p.at) };
     case "skip": return next(s, p.at);
-    case "reset": return { ...FIRST, quote: s.quote };
+    case "reset": return FIRST;
     case "focus-now": return run(s.phase === "focus" ? s : next(s, p.at));
-    case "quote": return { ...s, quote: s.quote + (p.by ?? 1) };
     case "here": return s;
   }
 }
@@ -89,7 +88,7 @@ export function fromOld(focus: unknown, focusAt: number, blocks: unknown): Start
   const num = (x: unknown) => (typeof x === "number" && Number.isFinite(x) ? x : null);
   const phase: Phase = f.phase === "short" || f.phase === "long" ? f.phase : "focus";
   const block = num(f.block) !== null && (f.block as number) >= 1 && (f.block as number) <= BLOCKS ? Math.floor(f.block as number) : 1;
-  const state: State = { phase, block, endsAt: num(f.endsAt), leftMs: num(f.pausedLeftMs), quote: Math.max(0, Math.floor(num(f.quote) ?? 0)) };
+  const state: State = { phase, block, endsAt: num(f.endsAt), leftMs: num(f.pausedLeftMs) };
   const ends = Array.isArray(blocks) ? blocks.filter((x): x is number => num(x) !== null) : [];
   return { at: focusAt, state, ends, owner: "" };
 }
@@ -117,7 +116,6 @@ export function readStart(value: unknown): Start | null {
     block,
     endsAt: finite(st.endsAt) ? st.endsAt : null,
     leftMs: finite(st.leftMs) ? st.leftMs : null,
-    quote: finite(st.quote) ? Math.floor(st.quote) : 0,
   };
   const ends = Array.isArray(s.ends) ? s.ends.filter(finite) : [];
   return { at: s.at, state, ends, owner: typeof s.owner === "string" ? s.owner : "" };
@@ -126,8 +124,8 @@ export function readStart(value: unknown): Start | null {
 export function readPress(value: unknown): Press | null {
   if (typeof value !== "object" || value === null) return null;
   const p = value as Record<string, unknown>;
-  if (!finite(p.at) || typeof p.kind !== "string" || !KINDS.has(p.kind) || typeof p.win !== "string" || !p.win) return null;
-  return finite(p.by)
-    ? { at: p.at, kind: p.kind as Kind, win: p.win, by: p.by }
-    : { at: p.at, kind: p.kind as Kind, win: p.win };
+  // 1.3.0 also stored Back and Next on its quotes, and like any click in the panel they moved the bell to their window.
+  const kind = p.kind === "quote" ? "here" : p.kind;
+  if (!finite(p.at) || typeof kind !== "string" || !KINDS.has(kind) || typeof p.win !== "string" || !p.win) return null;
+  return { at: p.at, kind: kind as Kind, win: p.win };
 }

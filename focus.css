@@ -1,4 +1,4 @@
-/* Focus: the time disk, the cycle strip, the controls, the break and the week. */
+/* Focus: the time disk, the cycle strip, the controls and the week. */
 .calm-disk {
   display: block;
   width: 100%;
@@ -57,38 +57,6 @@
   align-items: center;
   gap: var(--space-1);
   margin-top: var(--space-2);
-}
-
-.calm-break {
-  display: flex;
-  flex-direction: column;
-  align-self: stretch;
-  gap: var(--space-2);
-  padding-left: var(--space-2);
-  border-left: 2px solid var(--accent);
-}
-
-.calm-break-quote {
-  margin: 0;
-  color: var(--fg-1);
-  font-family: var(--font-text);
-  font-size: var(--text-sm);
-  line-height: 1.4;
-}
-
-.calm-break-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-1);
-}
-
-.calm-break-author {
-  color: var(--fg-2);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-medium);
-  line-height: 1.3;
-  text-wrap: balance;
 }
 
 .calm-week {

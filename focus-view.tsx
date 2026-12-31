@@ -1,8 +1,6 @@
 import { Button, IconButton } from "@infinitary/ui";
 import { CycleStrip } from "./cycle-strip";
 import { Icon } from "./icons";
-import { quoteAt } from "./quotes";
-import { QUOTES } from "./quote-view";
 import { LENGTH_MS, left as leftMs, type State } from "./time";
 import { TimeDisk } from "./time-disk";
 import { WeekStrip } from "./week-strip";
@@ -22,8 +20,6 @@ export function FocusView(props: {
   const { focus, now } = props;
   // Whole seconds, so the disk moves exactly when the digits do.
   const left = Math.ceil(leftMs(focus, now) / 1000) * 1000;
-  const onBreak = focus.phase !== "focus";
-  const quote = quoteAt(((focus.quote % QUOTES) + QUOTES) % QUOTES);
   const { endsAt } = focus;
   const running = endsAt !== null;
   const paused = focus.leftMs !== null;
@@ -51,19 +47,12 @@ export function FocusView(props: {
         </div>
       </div>
       <CycleStrip focus={focus} left={left} />
-      {onBreak ? (
-        <div className="calm-break">
-          <p className="calm-break-quote">{`“${quote.text}”`}</p>
-          <div className="calm-break-foot">
-            <span className="calm-break-author">{quote.author}</span>
-            <Button size="sm" variant="secondary" onClick={props.onBreathe} style={{ paddingInline: "var(--space-2)", borderRadius: "var(--radius-pill)" }}>
-              Breathe 4-7-8
-            </Button>
-          </div>
-        </div>
-      ) : (
-        <WeekStrip blocks={props.blocks} />
+      {focus.phase === "focus" ? null : (
+        <Button size="sm" variant="secondary" onClick={props.onBreathe} style={{ alignSelf: "stretch", height: 28, justifyContent: "center", borderRadius: "var(--radius-pill)" }}>
+          Breathe 4-7-8
+        </Button>
       )}
+      <WeekStrip blocks={props.blocks} />
     </div>
   );
 }

@@ -1,15 +1,15 @@
 # Calm
 
 A small panel for the side rail of [Infinitary](https://getinfinitary.com).
-It holds three quiet things for a working day: a Pomodoro focus timer, a guided 4-7-8 breath and short quotes from famous writers and thinkers, each with its source.
+It holds two quiet things for a working day: a Pomodoro focus timer and a guided 4-7-8 breath.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/calm-dark.png">
-  <img src="docs/calm-light.png" alt="The three views of Calm side by side: the Focus time disk with 18:00 left beside the Pause button, above the week's squares; the Breathe bloom holding at count 3 beside the word Hold; and a Marcus Aurelius quote in large type">
+  <img src="docs/calm-light.png" alt="Calm three times side by side: the Focus time disk with 18:00 left beside the Pause button; a short break with a Breathe 4-7-8 button above the week's squares; and the Breathe bloom holding at count 3 beside the word Hold">
 </picture>
 
 ```text
-Add the panel from https://github.com/yelenplays/infinitary-calm-panel#v1.3.0
+Add the panel from https://github.com/yelenplays/infinitary-calm-panel#v1.4.0
 ```
 
 ## Contents
@@ -20,12 +20,10 @@ Add the panel from https://github.com/yelenplays/infinitary-calm-panel#v1.3.0
   - [Focus](#focus)
   - [Breaks](#breaks)
   - [Breathe](#breathe)
-  - [Quote](#quote)
   - [Commands and keys](#commands-and-keys)
 - [Settings](#settings)
 - [Light and dark](#light-and-dark)
 - [Change it](#change-it)
-- [Quote sources](#quote-sources)
 - [License](#license)
 
 ## What it does
@@ -34,7 +32,6 @@ Add the panel from https://github.com/yelenplays/infinitary-calm-panel#v1.3.0
 | --- | --- |
 | **Focus** | A Pomodoro timer drawn as a time disk: 25 minute focus blocks, a 5 minute break after each, a 20 minute break after every fourth, and a square for each block you finish this week. |
 | **Breathe** | A guided 4-7-8 breath: four rounds of in for 4, hold for 7 and out for 8, with a bloom that grows and shrinks with you. |
-| **Quote** | Forty short quotes from writers, philosophers and leaders, each with its author and the work it comes from. |
 
 Calm asks for no access to anything of yours and sends nothing anywhere.
 It keeps a few small things in its own storage: each button press from the last 14 days (with a random window name), a start point that rolls older presses up, and the tab you used last.
@@ -44,7 +41,7 @@ It keeps a few small things in its own storage: each button press from the last 
 1. Tell Infinitary, in the message box:
 
    ```text
-   Add the panel from https://github.com/yelenplays/infinitary-calm-panel#v1.3.0
+   Add the panel from https://github.com/yelenplays/infinitary-calm-panel#v1.4.0
    ```
 
 2. Infinitary fetches the files, checks them and shows a card titled **Add the Calm panel by yelenplays?**
@@ -53,13 +50,13 @@ It keeps a few small things in its own storage: each button press from the last 
    **Don't add** turns it down and deletes what was fetched.
 
 Calm lands at the top of the right rail.
-Keep the `#v1.3.0` at the end of the address: it names the release Infinitary installs.
+Keep the `#v1.4.0` at the end of the address: it names the release Infinitary installs.
 
 To take Calm away again, see [Remove a panel](https://docs.getinfinitary.com/panels/#remove-a-panel) in Infinitary's documentation.
 
 ## Use it
 
-Calm has three tabs at the top: **Focus**, **Breathe** and **Quote**.
+Calm has two tabs at the top: **Focus** and **Breathe**.
 It opens on the tab you used last.
 
 ### Focus
@@ -96,13 +93,12 @@ A folded Calm still shows one short line in its header, such as `Focus · 18 min
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/break-dark.png">
-  <img src="docs/break-light.png" width="302" alt="A short break with 03:30 left on an outlined disk, Short break, ends 14:03 beside it, two blocks filled in the strip, and below a Thich Nhat Hanh quote with a Breathe 4-7-8 button">
+  <img src="docs/break-light.png" width="302" alt="A short break with 03:30 left on an outlined disk, Short break, ends 14:03 beside it, two blocks filled in the strip, and below a Breathe 4-7-8 button above the squares for this week">
 </picture>
 
 A short break lasts 5 minutes; after the fourth block, the long break lasts 20.
 
-During a break, the disk turns to an outline and a quote takes the place of the week's squares.
-Each break brings the next quote.
+During a break, the disk turns to an outline and a button appears above the week's squares.
 **Breathe 4-7-8** opens the Breathe tab and starts a breath at once.
 
 ### Breathe
@@ -133,27 +129,14 @@ The number in it counts the seconds of each step, a dot rides the wave below to 
 When all four rounds are done, the panel says **Done** and **Again** starts another breath.
 If you feel lightheaded, stop and breathe normally.
 
-### Quote
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/quote-dark.png">
-  <img src="docs/quote-light.png" width="302" alt="The Quote tab: What stands in the way becomes the way in large type after a quote mark, by Marcus Aurelius with the initials MA, quote 16 of 40, with Back and Next buttons">
-</picture>
-
-The Quote tab shows the current quote in large type, with its author, its source and its number.
-The two arrow buttons, **Back** and **Next**, move through the list.
-The quotes come in a fixed order and start again after the fortieth.
-The Quote tab and the breaks share the same place in the list.
-
 ### Commands and keys
 
-Calm adds three commands to Infinitary's command search, which ⌘K opens (Ctrl+K on Linux and Windows).
+Calm adds two commands to Infinitary's command search, which ⌘K opens (Ctrl+K on Linux and Windows).
 
 | Command | What it does | Also found by |
 | --- | --- | --- |
 | **Start focus block** | Opens the Focus tab and starts the timer. During a break, it ends the break and starts the next block. | pomodoro, timer |
 | **Breathe 4-7-8** | Opens the Breathe tab and starts a breath. | breathing, calm |
-| **Show a quote** | Opens the Quote tab. | motivation |
 
 You can give each command a key of its own in **Settings**, **Keyboard**.
 
@@ -198,21 +181,21 @@ The time disk, the breathing bloom, the week's squares and the lit tab's icon ta
 
 | Light | Dark |
 | --- | --- |
-| <img src="docs/calm-light.png" alt="Calm in the light theme: the Focus, Breathe and Quote views on pale blue-grey cards with blue accents"> | <img src="docs/calm-dark.png" alt="Calm in the dark theme: the same three views on near-black cards with light blue accents"> |
+| <img src="docs/calm-light.png" alt="Calm in the light theme: a focus block, a short break and the Breathe view on pale blue-grey cards with blue accents"> | <img src="docs/calm-dark.png" alt="Calm in the dark theme: the same three pictures on near-black cards with light blue accents"> |
 
 The pictures in this README switch with your GitHub theme, so this table is the one place that shows both.
 
 ## Change it
 
-Calm is small on purpose: about 1,500 lines of TypeScript, React and CSS in seventeen files, plus `manifest.json`.
+Calm is small on purpose: about 1,200 lines of TypeScript, React and CSS in fourteen files, plus `manifest.json`.
 It uses Infinitary's own buttons and color tokens.
 
 | File | What it holds |
 | --- | --- |
-| `manifest.json` | The panel's title, its place on the rail and its three commands. |
-| `panel.tsx` | The tabs, window identity, button-press storage and how the timer, breath and quotes work together. |
+| `manifest.json` | The panel's title, its place on the rail and its two commands. |
+| `panel.tsx` | The tabs, window identity, button-press storage and how the timer and the breath work together. |
 | `time.ts` | The timer core as a pure function of button presses: `view`, `ring`, `fromOld` and `pack`. |
-| `focus-view.tsx` | The Focus tab: the buttons, the break quote and the parts below. |
+| `focus-view.tsx` | The Focus tab: the buttons, the Breathe button in a break and the parts below. |
 | `time-disk.tsx` | The time left as a band with minute ticks. |
 | `cycle-strip.tsx` | The whole cycle to scale. |
 | `week.ts` | Day counts for the week's finished focus blocks. |
@@ -220,18 +203,15 @@ It uses Infinitary's own buttons and color tokens.
 | `week-strip.tsx` | The week's squares. |
 | `breath.ts` | The 4-7-8 steps, their seconds and their words. |
 | `breathe-view.tsx` | The Breathe tab: the bloom, the wave and the rounds. |
-| `quotes.ts` | The forty quotes, each as text, author and source. |
-| `quote-view.tsx` | The Quote tab. |
 | `icons.tsx` | The small drawings on the tabs and buttons. |
 | `sound.ts` | The bell, made in the window with the Web Audio API. |
-| `calm.css`, `focus.css`, `breathe.css`, `quote.css` | The look, in Infinitary's color, spacing and type tokens: what all tabs share, then one file per tab. |
+| `calm.css`, `focus.css`, `breathe.css` | The look, in Infinitary's color, spacing and type tokens: what both tabs share, then one file per tab. |
 
 ### Make your own version
 
 1. Fork this repository and clone your fork.
 2. Make your changes. Some common ones:
    - **Longer blocks.** Set `focus: 50 * 60_000` in `LENGTH_MS` in `time.ts` for 50 minutes.
-   - **More quotes.** Add a row to `LIST` in `quotes.ts` as `["Text.", "Author", "Source, year"]`.
    - **Fewer or more breaths.** Change `ROUNDS` in `breath.ts`.
    - **Another bell.** Change the notes in `FOCUS_CHIME` and `BREAK_CHIME` in `sound.ts`.
    - **Another look.** Edit the `.css` files. Keep to the app's tokens, such as `var(--accent)`, so every theme still works.
@@ -241,7 +221,7 @@ It uses Infinitary's own buttons and color tokens.
    ```json
    "api": 2,
    "name": "your-github-name",
-   "version": "1.3.0",
+   "version": "1.4.0",
    ```
 
 4. Try it before you publish it, by telling Infinitary to add the panel from your folder:
@@ -254,79 +234,20 @@ It uses Infinitary's own buttons and color tokens.
 
    ```sh
    git commit -am "feat: 50 minute focus blocks"
-   git tag v1.3.0
-   git push origin main v1.3.0
+   git tag v1.4.0
+   git push origin main v1.4.0
    ```
 
 6. Tell Infinitary:
 
    ```text
-   Add the panel from https://github.com/your-github-name/infinitary-calm-panel#v1.3.0
+   Add the panel from https://github.com/your-github-name/infinitary-calm-panel#v1.4.0
    ```
 
 A panel added from an address may not ship server code, so keep Calm without a `server.ts`, or Infinitary refuses to add it.
-
-## Quote sources
-
-Calm's quotes were picked by one rule, written at the top of `quotes.ts`:
-
-- Each quote is word for word as its [Wikiquote](https://en.wikiquote.org) page lists it under a named source.
-- Some are one sentence taken from a longer passage.
-- None comes from a page's "attributed", "disputed" or "misattributed" part.
-
-Where a quote was translated, the source names the translator, such as Jowett, Gummere or Hays, or says "translated".
-
-<details>
-<summary>All forty quotes, with their authors and sources</summary>
-
-| # | Quote | Author | Source |
-| --- | --- | --- | --- |
-| 1 | Well done is better than well said. | Benjamin Franklin | Poor Richard's Almanack, 1737 |
-| 2 | The best way out is always through. | Robert Frost | A Servant to Servants, 1914 |
-| 3 | It is good to have an end to journey towards; but it is the journey that matters, in the end. | Ursula K. Le Guin | The Left Hand of Darkness, 1969 |
-| 4 | Life is like riding a bicycle. To keep your balance you must keep moving. | Albert Einstein | Letter to his son Eduard, 1930 |
-| 5 | Nothing is particularly hard if you subdivide it into small jobs. | Henry Ford | Industrial Management interview, 1927 |
-| 6 | No need to hurry. No need to sparkle. No need to be anybody but oneself. | Virginia Woolf | A Room of One's Own, 1929 |
-| 7 | I'm not afraid of storms, for I'm learning how to sail my ship. | Louisa May Alcott | Little Women, 1868 |
-| 8 | Almost everything will work again if you unplug it for a few minutes, including you. | Anne Lamott | Facebook post, 2015 |
-| 9 | If there is no struggle, there is no progress. | Frederick Douglass | Speech on West India Emancipation, 1857 |
-| 10 | The beginning is the most important part of any work. | Plato | The Republic 377a, tr. Jowett |
-| 11 | Ever tried. Ever failed. No matter. Try again. Fail again. Fail better. | Samuel Beckett | Worstward Ho, 1983 |
-| 12 | The art of being wise is the art of knowing what to overlook. | William James | The Principles of Psychology, 1890 |
-| 13 | We suffer more often in imagination than in reality. | Seneca | Letters to Lucilius 13, tr. Gummere |
-| 14 | How we spend our days is, of course, how we spend our lives. | Annie Dillard | The Writing Life, 1989 |
-| 15 | If you have built castles in the air, your work need not be lost; that is where they should be. Now put the foundations under them. | Henry David Thoreau | Walden, 1854 |
-| 16 | What stands in the way becomes the way. | Marcus Aurelius | Meditations 5.20, tr. Hays |
-| 17 | You must do the thing you think you cannot do. | Eleanor Roosevelt | You Learn by Living, 1960 |
-| 18 | Far and away the best prize that life offers is the chance to work hard at work worth doing. | Theodore Roosevelt | Speech at Syracuse, 1903 |
-| 19 | I have no special talents. I am only passionately curious. | Albert Einstein | Letter to Carl Seelig, 1952 |
-| 20 | Breathing in, I calm my body. Breathing out, I smile. | Thich Nhat Hanh | Being Peace, 1987 |
-| 21 | In the middle of winter I at last discovered that there was in me an invincible summer. | Albert Camus | Return to Tipasa, 1954, translated |
-| 22 | Not everything that is faced can be changed; but nothing can be changed until it is faced. | James Baldwin | New York Times Book Review, 1962 |
-| 23 | While we are postponing, life speeds by. | Seneca | Letters to Lucilius 1, tr. Gummere |
-| 24 | Tell me, what is it you plan to do with your one wild and precious life? | Mary Oliver | The Summer Day, in New and Selected Poems, 1992 |
-| 25 | Optimism is the faith that leads to achievement; nothing can be done without hope. | Helen Keller | Optimism, 1903 |
-| 26 | Instructions for living a life: Pay attention. Be astonished. Tell about it. | Mary Oliver | Sometimes, in Red Bird, 2008 |
-| 27 | To travel hopefully is a better thing than to arrive. | Robert Louis Stevenson | El Dorado, in Virginibus Puerisque, 1881 |
-| 28 | It seems that perfection is attained not when there is nothing more to add, but when there is nothing more to remove. | Antoine de Saint-Exupéry | Wind, Sand and Stars, 1939, translated |
-| 29 | The only thing we have to fear is fear itself. | Franklin D. Roosevelt | First inaugural address, 1933 |
-| 30 | After climbing a great hill, one only finds that there are many more hills to climb. | Nelson Mandela | Long Walk to Freedom, 1994 |
-| 31 | Attention is the rarest and purest form of generosity. | Simone Weil | Letter to Joë Bousquet, 1942, translated |
-| 32 | How wonderful it is that no one has to wait, but can start right now to gradually change the world! | Anne Frank | Give!, 1944, translated |
-| 33 | I am no bird; and no net ensnares me. | Charlotte Brontë | Jane Eyre, 1847 |
-| 34 | It’s like driving a car at night. You never see further than your headlights, but you can make the whole trip that way. | E. L. Doctorow | On writing, in Writers at Work, 1988 |
-| 35 | ’Tis not in mortals to command success, but we’ll do more, Sempronius; we’ll deserve it. | Joseph Addison | Cato, 1713 |
-| 36 | Have nothing in your houses that you do not know to be useful, or believe to be beautiful. | William Morris | The Beauty of Life, lecture, 1880 |
-| 37 | The best is the enemy of the good. | Voltaire | La Bégueule, 1772, translated |
-| 38 | Waste no more time arguing what a good man should be. Be one. | Marcus Aurelius | Meditations 10.16, translated |
-| 39 | Diligence is the mother of good fortune. | Miguel de Cervantes | Don Quixote, 1605–1615, translated |
-| 40 | Our lack of confidence is not the result of difficulty. The difficulty comes from our lack of confidence. | Seneca | Letters to Lucilius 104, tr. Gummere |
-
-</details>
 
 ## License
 
 [MIT](LICENSE): use it, change it and share it.
 
 The license covers Calm's code and pictures.
-The quotes are short passages from their authors' works, credited above.
